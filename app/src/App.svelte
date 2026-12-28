@@ -16,9 +16,11 @@ async function refreshMe() {
 refreshMe();
 
 async function signOut() {
-  await api("/sign-out", { method: "POST" });
+  const { logout } = await api<{ logout: string | null }>("/sign-out", { method: "POST" });
   me = null;
-  navigate("/");
+  // Cloudflare Access keeps a short session of its own: end that too.
+  if (logout) location.assign(logout);
+  else navigate("/sign-in");
 }
 
 const report = $derived(match("/projects/:project/reports/:id", route.path));
@@ -29,7 +31,7 @@ const project = $derived(match("/projects/:project", route.path));
   <nav>
     <a class="brand" href="/">Brutal</a>
     <span>
-      <a href="/docs">Docs</a>
+      <a href="https://thatsbrutal.fyi/docs">Docs</a>
       {#if me}
         <span class="muted">· {me.email} · <button class="link" onclick={signOut}>Sign out</button></span>
       {:else if checked && route.path !== "/sign-in"}
@@ -39,10 +41,9 @@ const project = $derived(match("/projects/:project", route.path));
   </nav>
 
   {#if route.path === "/"}
-    <!-- Signed in, / is the app (the Worker serves the landing page to anyone else). -->
     <Projects />
   {:else if route.path === "/sign-in"}
-    <SignIn onSignedIn={refreshMe} />
+    <SignIn />
   {:else if route.path === "/projects"}
     <Projects />
   {:else if report}

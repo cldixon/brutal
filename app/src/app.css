@@ -84,6 +84,12 @@ button {
 button {
   cursor: pointer;
 }
+a.button {
+  display: inline-block;
+  padding: 0.35rem 0.6rem;
+  text-decoration: none;
+}
+a.button,
 button.primary {
   background: #111;
   color: #fff;
