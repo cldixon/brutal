@@ -8,67 +8,17 @@ The code is `worker/src/integrations.ts` (routes, providers, token sealing) and
 `worker/src/issue-body.ts` (the issue's title and body). Until the secrets below are set, both
 providers show as unavailable and their routes answer 503; nothing else changes.
 
-## One-time setup (the operator)
+## Setup
 
-The app's origin is `https://thatsbrutal.fyi` (`APP_ORIGIN`, from `deploy.config.ts`); use the
-new one if the domain changes. Run the `cf` commands from `worker/` with
-`CF_SEND_TELEMETRY=false`. Each `secrets update` makes a new version of the Worker.
+The owner registers their own GitHub App or Linear application and sets its values as the Worker's
+secrets with `brutal secrets set`. The steps are in the docs, under "Issues in GitHub and Linear":
+`site/web/src/docs/manage.md`. The secrets are `INTEGRATIONS_KEY` (32 random bytes, base64: people's
+tokens are stored in D1 encrypted with AES-GCM under it, and changing it means reconnecting),
+`GITHUB_APP_CLIENT_ID`, `GITHUB_APP_CLIENT_SECRET`, `GITHUB_APP_SLUG`, `LINEAR_CLIENT_ID` and
+`LINEAR_CLIENT_SECRET`. Callback URLs are on the instance's own address.
 
-### 1. The sealing key
-
-People's tokens are stored in D1 encrypted with AES-GCM under this key (32 random bytes,
-base64). Set it once; changing it later makes every stored connection unreadable (people
-reconnect).
-
-```sh
-bunx cf workers secrets update INTEGRATIONS_KEY --worker brutal --type secret_text \
-  --text "$(openssl rand -base64 32)"
-```
-
-### 2. GitHub: a GitHub App
-
-GitHub → Settings → Developer settings → GitHub Apps → New GitHub App (under the account or
-organization that should own it):
-
-- **Name**: e.g. `Brutal` (its slug, from the app's URL `github.com/apps/<slug>`, is
-  `GITHUB_APP_SLUG`).
-- **Homepage URL**: `https://thatsbrutal.fyi`
-- **Callback URL**: `https://thatsbrutal.fyi/api/integrations/github/callback`
-- **Expire user authorization tokens**: on (the default; tokens last 8 hours and are refreshed
-  with the refresh token).
-- **Request user authorization (OAuth) during installation**: off. **Enable Device Flow**: off.
-- **Webhook**: off (uncheck Active).
-- **Repository permissions**: Issues: Read and write; Metadata: Read-only (required). Nothing else.
-- **Where can this GitHub App be installed?**: Any account, so people can install it on their own
-  repositories.
-
-Then generate a client secret, and set:
-
-```sh
-bunx cf workers secrets update GITHUB_APP_CLIENT_ID --worker brutal --type secret_text --text "<Client ID>"
-bunx cf workers secrets update GITHUB_APP_CLIENT_SECRET --worker brutal --type secret_text --text "<client secret>"
-bunx cf workers secrets update GITHUB_APP_SLUG --worker brutal --type secret_text --text "<slug>"
-```
-
-No private key is needed: Brutal acts only with each person's user access token, so it can file
-issues only in repositories where the app is installed **and** the person has access. A person
-installs the app on more repositories from the "Install the GitHub App" link.
-
-### 3. Linear: an OAuth2 application
-
-Linear → Settings → API → OAuth applications → New:
-
-- **Name**: `Brutal`; **Developer URL**: `https://thatsbrutal.fyi`
-- **Callback URL**: `https://thatsbrutal.fyi/api/integrations/linear/callback`
-- **Public**: on, so people outside your workspace can connect.
-
-Brutal asks for the scopes `read` and `issues:create`, acting as the person (the default
-actor). Set:
-
-```sh
-bunx cf workers secrets update LINEAR_CLIENT_ID --worker brutal --type secret_text --text "<client id>"
-bunx cf workers secrets update LINEAR_CLIENT_SECRET --worker brutal --type secret_text --text "<client secret>"
-```
+No GitHub private key is needed: Brutal acts only with the person's user access token, so it can file
+issues only in repositories where the app is installed **and** the person has access.
 
 ### Local development
 

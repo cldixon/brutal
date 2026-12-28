@@ -1,0 +1,23 @@
+---
+name: Site
+# Deploys thatsbrutal.fyi, the landing page and docs (site/). By hand only for now: the first run
+# takes the domain over from the hosted app's Worker, `brutal`. After that, add a push trigger on
+# main for site/** and packages/design/**.
+on:
+  workflow_dispatch:
+concurrency:
+  group: site
+  cancel-in-progress: false
+env:
+  CF_SEND_TELEMETRY: "false"
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run --cwd site deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
