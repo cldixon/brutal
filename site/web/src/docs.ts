@@ -3,6 +3,8 @@ import type { MarkdownInstance } from "astro";
 /** The docs: each page is one markdown file in docs/, shown as HTML and served as it is too. */
 interface Frontmatter {
   title: string;
+  /** The page's name in the docs' navigation. */
+  label: string;
   description: string;
   order: number;
 }
@@ -17,12 +19,13 @@ const raw = import.meta.glob<string>("./docs/*.md", {
 export const docs = Object.entries(rendered)
   .map(([file, page]) => {
     const slug = file.replace(/^.*\/(.+)\.md$/, "$1");
-    const { title, description, order } = page.frontmatter;
+    const { title, label, description, order } = page.frontmatter;
     const body = (raw[file] ?? "").replace(/^---\n[\s\S]*?\n---\n/, "").trim();
     return {
       slug,
       path: slug === "index" ? "/docs" : `/docs/${slug}`,
       title,
+      label,
       description,
       order,
       Content: page.Content,

@@ -1,6 +1,7 @@
 ---
 
 title: Look after it
+label: Look after it
 description: Update, deploy on push, connect GitHub or Linear, and remove an instance.
 order: 4
 ---

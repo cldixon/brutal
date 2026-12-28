@@ -1,6 +1,7 @@
 ---
 
 title: Install
+label: Install
 description: Set up your own Brutal instance on Cloudflare, by hand or by handing this page to a coding agent.
 order: 2
 ---

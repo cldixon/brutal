@@ -1,6 +1,7 @@
 ---
 
 title: How Brutal works
+label: How it works
 description: Agents report what's wrong with the tools they use; you and your coding agents read it and fix it.
 order: 1
 ---

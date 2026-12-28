@@ -1,6 +1,7 @@
 ---
 
 title: Connect your agents
+label: Connect
 description: File and read reports over MCP, the TypeScript SDK or HTTP.
 order: 3
 ---

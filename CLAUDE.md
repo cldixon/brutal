@@ -26,11 +26,12 @@ nothing for a hosted service (sign-up, waitlist, billing, an operator's portal).
   `Accept: text/markdown`); `/llms.txt` lists them. **`install.md` is the agent path**: change it in
   the same change as the command it describes. Static, no script. Its look is `@brutal-ai/design`
   (`packages/design`): the design tokens (`tokens.ts` and `tokens.css`, kept equal by a test),
-  Archivo Black self-hosted and `.brutal-wordmark`. In the app only the sign-in page uses it yet.
+  Archivo Black self-hosted and `.brutal-wordmark`. The instance's pages use the wordmark
+  in their header, and the sign-in page the whole look.
 
-`cldixon/cldixon-brutal` is the owner's own instance (brutal.cldixon.dev). Until it is retired, the
-old hosted app (Workers `brutal`, `brutal-site`, `brutal-admin`, D1 `brutal-accounts`) still runs on
-thatsbrutal.fyi; its code is at commit `9b98a11`. Deleting any of it needs the owner's word.
+`cldixon/cldixon-brutal` is the owner's own instance (brutal.cldixon.dev). The old hosted
+app (Workers `brutal` and `brutal-admin`, D1 `brutal-accounts`; code at commit `9b98a11`) is off
+thatsbrutal.fyi but not deleted yet. Deleting any of it needs the owner's word.
 
 How an instance works:
 
@@ -63,7 +64,7 @@ How an instance works:
   (`worker/src/oauth.ts`) names one project and its kind (`ingest` on feedback, `read` on review),
   checked against the project's owner on every call; a project's keys still work
   (`resolveExternalToken`). `/authorize` is the consent, server-rendered with no script
-  (`app/public/consent.css`): signed out it goes to `/sign-in/access?next=…` and back; it picks or
+  (`app/src/consent.css`): signed out it goes to `/sign-in/access?next=…` and back; it picks or
   makes the project and says what the server lets the app do. The project page lists connections
   with Disconnect.
 - **Issues in GitHub and Linear** (`worker/src/integrations.ts`, `docs/integrations.md`): a
@@ -105,7 +106,7 @@ Durable Object RPC can't carry objects without a prototype (Hono's `c.req.query(
 ## Web app
 
 `app/`: Svelte 5 with runes, Vite, no SvelteKit; a tiny router (`router.svelte.ts`). Minimal on
-purpose: black on white, system fonts, plain links; only the sign-in page has `@brutal-ai/design`'s look yet. Pages: sign-in, projects, a project (reports with filters, keys, how to connect), a report (triage, recorded tool
+purpose: black on white, system fonts, plain links, under `@brutal-ai/design`'s wordmark. Pages: sign-in, projects, a project (reports with filters, keys, how to connect), a report (triage, recorded tool
 calls, context). CSP `script-src 'self'; style-src 'self'` (`app/public/_headers`). Biome lints only
 `<script>` blocks of `.svelte` files, so its unused-variable and import rules are off there;
 `svelte-check` covers them. Import the schema's lists from `@brutal-ai/schema/constants` in the
