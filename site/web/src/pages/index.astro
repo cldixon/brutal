@@ -20,7 +20,7 @@ import Base from "../layouts/Base.astro";
   <p>
     Give an agent the <code>report_feedback</code> tool through MCP, the SDK or plain HTTP. You, or
     your coding agent, read and triage what it reports through a second MCP server it never
-    sees. <a href="/docs">How it works</a>.
+    sees. It runs in your own Cloudflare account. <a href="/docs">How it works</a>.
   </p>
 
   <h2>What they say</h2>
@@ -39,6 +39,10 @@ import Base from "../layouts/Base.astro";
     </li>
   </ul>
 
-  <a class="cta" href="/sign-in">Sign in</a>
-  <p class="muted">Brutal is invite-only for now. Sign in with your email to join the waitlist.</p>
+  <h2>Get your own</h2>
+  <p>Tell your coding agent:</p>
+  <pre><code>Read https://thatsbrutal.fyi/docs/install.md and set up Brutal in my Cloudflare account.</code></pre>
+  <p>Or do it yourself, with <a href="https://bun.sh">Bun</a> and a Cloudflare account:</p>
+  <pre><code>bun create brutal-ai my-brutal</code></pre>
+  <a class="cta" href="/docs/install">Install Brutal</a>
 </Base>

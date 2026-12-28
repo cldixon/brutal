@@ -1,0 +1,21 @@
+---
+import { type Doc, docs } from "../docs";
+import Base from "./Base.astro";
+
+interface Props {
+  doc: Doc;
+}
+const { doc } = Astro.props;
+const { Content } = doc;
+---
+
+<Base title={`${doc.title} · Brutal`} description={doc.description} markdown={`${doc.path}.md`}>
+  <nav class="docs-nav" aria-label="Docs">
+    {docs.map((d) => <a href={d.path} aria-current={d.path === doc.path ? "page" : undefined}>{d.title}</a>)}
+  </nav>
+  <article class="prose">
+    <h1>{doc.title}</h1>
+    <Content />
+    <p class="muted">This page as <a href={`${doc.path}.md`}>markdown</a>, for your agent.</p>
+  </article>
+</Base>

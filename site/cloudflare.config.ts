@@ -1,16 +1,16 @@
 import { bindings, defineConfig } from "cf/config";
-import { COMPATIBILITY_DATE, DEPLOYMENT } from "../deploy.config.ts";
 
-/** The landing page's Worker: no host, no data; the app calls it by service binding. */
+/** The landing page and docs, on thatsbrutal.fyi. Static files; no data, no accounts. */
 export default defineConfig({
   worker: {
-    name: DEPLOYMENT.site.name,
-    compatibilityDate: COMPATIBILITY_DATE,
+    name: "brutal-site",
+    compatibilityDate: "2026-10-01",
     entrypoint: "./worker.ts",
     observability: { enabled: true },
+    domains: ["thatsbrutal.fyi"],
     workersDev: false,
     previewUrls: false,
-    // The Worker sees every request first: it adds the security headers.
+    // The Worker sees every request first: it adds the security headers and picks markdown.
     assets: { runWorkerFirst: true, notFoundHandling: "404-page" },
     env: { ASSETS: bindings.assets() },
   },

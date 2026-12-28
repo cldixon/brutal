@@ -2,11 +2,11 @@
   "name": "@brutal-ai/site",
   "private": true,
   "type": "module",
-  "description": "The brutal-site Worker: serves the landing page (web/dist) with security headers; the app reaches it by service binding for people signed out.",
+  "description": "The brutal-site Worker: thatsbrutal.fyi, the landing page and the docs (web/dist).",
   "scripts": {
     "build": "bun run --cwd web build",
-    "deploy": "bun run build && cf deploy --mode production",
-    "deploy:dry": "cf deploy --dry-run --mode production",
+    "deploy": "bun run build && cf deploy",
+    "deploy:dry": "cf deploy --dry-run",
     "typecheck": "cf workers types && tsc -p ."
   },
   "devDependencies": {
