@@ -2,7 +2,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Deployment } from "../../worker/config.ts";
+import type { Deployment } from "../../worker/settings.ts";
 import { instanceOwner } from "../../worker/src/accounts.ts";
 import { cfApi, SIGN_IN_PATH } from "./access-app.ts";
 import { cfReason } from "./cf.ts";

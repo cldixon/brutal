@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { limiterNamespaces, resolveDeployment } from "../../worker/config.ts";
+import { limiterNamespaces, resolveDeployment } from "../../worker/settings.ts";
 import { parseArgs } from "../cli/context.ts";
 import { withEnv } from "../cli/data.ts";
 import { main } from "../cli/main.ts";

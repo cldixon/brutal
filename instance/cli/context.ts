@@ -1,6 +1,6 @@
 /** What the `brutal` commands reach the world through, and the helpers they share. */
 import { join } from "node:path";
-import { type Deployment, loadConfig, resolveDeployment } from "../../worker/config.ts";
+import { type Deployment, loadConfig, resolveDeployment } from "../../worker/settings.ts";
 import { type Api, cfApi } from "./access-app.ts";
 import { d1Id, type Run } from "./cf.ts";
 import { remoteD1 } from "./d1.ts";
@@ -30,6 +30,7 @@ export interface Ctx {
   tokenApi(): Promise<Api | null>;
   /** Requests to the instance itself (`brutal test`). */
   fetch(input: string, init?: RequestInit): Promise<Response>;
+  sleep(ms: number): Promise<void>;
   /** Opens a URL in the browser, where there is one. */
   open(url: string): Promise<void>;
   /** Reads a file; null when there is none. */

@@ -25,8 +25,8 @@ export class Project extends DurableObject {
     this.store = new ReportStore(handle);
   }
 
-  insert(input: ReportInput, keyId: string | null) {
-    return this.store.insert(input, keyId);
+  insert(input: ReportInput, keyId: string | null, id: string) {
+    return this.store.insert(input, keyId, id);
   }
 
   get(id: string) {

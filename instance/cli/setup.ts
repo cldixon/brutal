@@ -4,7 +4,7 @@
  * the owner's own login (`bunx cf auth login`) or CLOUDFLARE_API_TOKEN.
  */
 import { join } from "node:path";
-import { type BrutalFile, type Deployment, resolveDeployment } from "../../worker/config.ts";
+import { type BrutalFile, type Deployment, resolveDeployment } from "../../worker/settings.ts";
 import { claimInstance, emailOk, instanceOwner, migrated } from "../../worker/src/accounts.ts";
 import {
   cfApi,
@@ -33,6 +33,9 @@ import {
 import { remoteD1 } from "./d1.ts";
 import { domainTaken, type Found, notOurs, type Ownership, ownership } from "./ownership.ts";
 import { askSettings, CONFIG_FILE, settingsText } from "./settings.ts";
+
+/** Good answers in a row that make an address steady. */
+const STEADY = 5;
 
 const SUBDOMAIN_PAGE = "https://dash.cloudflare.com/?to=/:account/workers-and-pages";
 
@@ -300,16 +303,31 @@ function ownerEmail(ctx: Ctx, given: string | undefined, login: string | null): 
   return email;
 }
 
-/** Whether the instance answers, waiting up to about two minutes for a new address. */
-async function answers(ctx: Ctx, url: string): Promise<boolean> {
-  for (let i = 0; i < 24; i++) {
-    const ok = await ctx.fetch(`${url}/healthz`).then(
-      async (r) => r.ok && (await r.text()) === "ok",
-      () => false,
+/**
+ * Whether the instance answers, waiting up to about two minutes for a new address. For its first
+ * seconds one is live in some of Cloudflare's servers and a 404 in others, so it counts as
+ * answering after several good answers in a row, from each MCP server as well.
+ */
+export async function answers(ctx: Ctx, url: string): Promise<boolean> {
+  // A new connection each time, to reach other servers.
+  const headers = { connection: "close" };
+  const status = (path: string, method: string) =>
+    ctx.fetch(`${url}${path}`, { method, headers }).then(
+      (r) => r.status,
+      () => 0,
     );
-    if (ok) return true;
-    if (i === 0) ctx.log(`Waiting for ${url} to answer`);
-    await Bun.sleep(5000);
+  const good = async () =>
+    (await status("/healthz", "GET")) === 200 &&
+    (await status("/feedback/mcp", "POST")) === 401 &&
+    (await status("/review/mcp", "POST")) === 401;
+  let inRow = 0;
+  let waiting = false;
+  for (const until = Date.now() + 120_000; Date.now() < until; ) {
+    inRow = (await good()) ? inRow + 1 : 0;
+    if (inRow === STEADY) return true;
+    if (!inRow && !waiting) ctx.log(`Waiting for ${url} to answer`);
+    waiting ||= !inRow;
+    await ctx.sleep(inRow ? 500 : 3000);
   }
   return false;
 }

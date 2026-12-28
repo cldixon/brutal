@@ -150,15 +150,16 @@ export class ReportStore {
     }
   }
 
-  insert(input: ReportInput, keyId: string | null): Report {
-    const id = newId("rep");
+  /** Storing the same id again changes nothing, so a filing can be retried (project-client.ts). */
+  insert(input: ReportInput, keyId: string | null, id = newId("rep")): Report {
     const now = new Date().toISOString();
     const ctx = input.context ?? {};
     this.sql.run(
       `INSERT INTO reports (id, kind, title, summary, details, tool_name, impact, user_impact,
         context, conversation_id, agent_name, app_version, branch, environment, key_id,
         created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (id) DO NOTHING`,
       id,
       input.kind,
       input.title,

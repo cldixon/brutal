@@ -7,7 +7,7 @@ import {
   CONFIG_FILE,
   domainProblem,
   workerNameProblem,
-} from "../../worker/config.ts";
+} from "../../worker/settings.ts";
 
 export { CONFIG_FILE };
 

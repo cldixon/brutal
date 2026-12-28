@@ -80,6 +80,7 @@ const ctx: Ctx = {
     return token && account ? cloudflareApi(account, token) : null;
   },
   fetch: (input, init) => fetch(input, init),
+  sleep: (ms) => Bun.sleep(ms),
   async open(url) {
     if (!process.stdout.isTTY || process.env.CI) return;
     const opener =

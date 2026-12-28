@@ -1,5 +1,6 @@
 import { defineConfig } from "cf/config";
-import { resolveDeployment, workerConfig } from "./config.ts";
+import { workerConfig } from "./config.ts";
+import { resolveDeployment } from "./settings.ts";
 
 /**
  * This repository's own config, for `cf dev`, `cf workers types` and building the package

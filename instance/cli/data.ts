@@ -5,7 +5,7 @@
  * (worker/src/accounts.ts), under the owner's Cloudflare login.
  */
 import { join } from "node:path";
-import type { Deployment } from "../../worker/config.ts";
+import type { Deployment } from "../../worker/settings.ts";
 import {
   createKey,
   createProject,
@@ -26,6 +26,7 @@ import {
   instanceUrl,
   parseArgs,
 } from "./context.ts";
+import { answers } from "./setup.ts";
 
 interface Open {
   d: Deployment;
@@ -209,8 +210,7 @@ export async function test(ctx: Ctx, argv: string[]): Promise<void> {
     const ingest = (await createKey(at.db, project.id, "ingest", "test")).secret;
     const read = (await createKey(at.db, project.id, "read", "test")).secret;
     await step(`${at.url} answers`, async () => {
-      const r = await ctx.fetch(`${at.url}/healthz`);
-      if (!r.ok) throw new Error(`status ${r.status}`);
+      if (!(await answers(ctx, at.url))) throw new Error("not steadily, after two minutes");
     });
     await step("both MCP servers refuse a call without a key", async () => {
       for (const url of Object.values(mcp)) {

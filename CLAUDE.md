@@ -12,7 +12,7 @@ Self-hosted software, as Tempra is: one instance per owner, in their own Cloudfl
 nothing for a hosted service (sign-up, waitlist, billing, an operator's portal). What the repo makes:
 
 - **An instance** (`worker/` + `app/`): one Worker on one address with the web app, `/v1`,
-  `/feedback/mcp`, `/review/mcp` and OAuth. `worker/config.ts` turns an owner's `brutal.config.json`
+  `/feedback/mcp`, `/review/mcp` and OAuth. `worker/config.ts` (over `settings.ts`, which must import nothing) turns an owner's `brutal.config.json`
   into its cf config; every resource is named after the Worker. `worker/cloudflare.config.ts` is only
   for dev, types and building the package.
 - **`@brutal-ai/server`** (`instance/`): what an owner installs. The prebuilt Worker, the config and
@@ -39,7 +39,8 @@ How an instance works:
   runs these same functions over Cloudflare's API (`instance/cli/d1.ts`).
 - **One Durable Object per project** (`Project`, `worker/src/project.ts`) holds that project's
   reports in its own SQLite (`worker/src/reports.ts`, `ReportStore`, synchronous, free of Worker
-  APIs). The Worker reaches a project's DO only after checking a key of that project, or that the
+  APIs), called through `project-client.ts`, which retries calls that meet a reset object (every
+  deploy resets them). The Worker reaches a project's DO only after checking a key of that project, or that the
   session's person owns it (a stranger gets 404).
 - **Sign-in** (`worker/src/signin.ts`, `access.ts`): Cloudflare Access guards one path,
   `/sign-in/access`, for the owner's email only. The Worker checks Access's token itself, checks the

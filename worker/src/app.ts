@@ -26,6 +26,7 @@ import { registerIntegrationRoutes } from "./integrations";
 import { type LimiterBindings, overFilingLimit } from "./limits";
 import { type GrantMetadata, MCP_PATHS, registerConsentRoutes } from "./oauth";
 import { fromThisSite } from "./pages";
+import { type ProjectStub, projectReports } from "./project-client";
 import { type ProjectReports, RETENTION_DAYS, validRetention } from "./reports";
 import { accessApp, registerSignIn } from "./signin";
 
@@ -75,8 +76,11 @@ export interface Deps {
 
 export const defaultDeps: Deps = {
   reports(env, projectId) {
-    if (!env.PROJECT) throw new Error("The PROJECT binding is missing.");
-    return env.PROJECT.get(env.PROJECT.idFromName(projectId)) as unknown as ProjectReports;
+    const { PROJECT } = env;
+    if (!PROJECT) throw new Error("The PROJECT binding is missing.");
+    return projectReports(
+      () => PROJECT.get(PROJECT.idFromName(projectId)) as unknown as ProjectStub,
+    );
   },
   accessKeys: fetchedKeys(),
   providerFetch: () => (input, init) => fetch(input, init),

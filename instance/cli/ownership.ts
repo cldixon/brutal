@@ -11,7 +11,7 @@
  * - The domain must be held by no other Worker and, unless the Worker is already this instance's,
  *   have no DNS records a deploy would replace.
  */
-import type { Deployment } from "../../worker/config.ts";
+import type { Deployment } from "../../worker/settings.ts";
 import { cfApi } from "./access-app.ts";
 import { cfReason, d1Id } from "./cf.ts";
 import { type Ctx, workerInfo } from "./context.ts";

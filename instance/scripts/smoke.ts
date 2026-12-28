@@ -9,6 +9,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $ } from "bun";
+import { installCreate, tarball } from "./create.ts";
 
 const root = join(import.meta.dirname, "..", "..");
 const tmp = mkdtempSync(join(tmpdir(), "brutal-smoke-"));
@@ -20,9 +21,8 @@ const env = Object.fromEntries(
 try {
   const dist = join(tmp, "dist");
   await $`bun scripts/pack.ts --out ${dist}`.cwd(root).env(env);
-  const [tarball] = [...new Bun.Glob("brutal-ai-server-*.tgz").scanSync({ cwd: dist })];
-  if (!tarball) throw new Error("pack made no @brutal-ai/server tarball");
-  await $`bun ${join(dist, "create", "index.js")} my-brutal --from ${join(dist, tarball)} --no-setup < /dev/null`
+  const create = await installCreate(dist, tmp, env);
+  await $`${create} my-brutal --from ${tarball(dist, "brutal-ai-server")} --no-setup < /dev/null`
     .cwd(tmp)
     .env(env);
   const out = await $`bun run deploy --dry-run 2>&1`.cwd(join(tmp, "my-brutal")).env(env).text();

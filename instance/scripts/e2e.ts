@@ -12,6 +12,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $ } from "bun";
+import { installCreate, tarball } from "./create.ts";
 
 if (!process.env.CLOUDFLARE_API_TOKEN) {
   console.error("e2e deploys a real instance: it needs CLOUDFLARE_API_TOKEN.");
@@ -53,17 +54,15 @@ let made = false;
 let failed = false;
 try {
   const dist = join(tmp, "dist");
-  const tarball = await step("pack the packages", async () => {
+  const create = await step("pack the packages", async () => {
     await $`bun scripts/pack.ts --out ${dist}`.cwd(root).env(env).quiet();
-    const [found] = [...new Bun.Glob("brutal-ai-server-*.tgz").scanSync({ cwd: dist })];
-    expect(found, "pack made no @brutal-ai/server tarball");
-    return join(dist, found);
+    return installCreate(dist, tmp, env);
   });
 
   made = true;
   await step("bun create brutal-ai: folder, setup and deploy", async () => {
     const r =
-      await $`bun ${join(dist, "create", "index.js")} ${worker} --from ${tarball} --domain "" --email ${email} < /dev/null`
+      await $`${create} ${worker} --from ${tarball(dist, "brutal-ai-server")} --domain "" --email ${email} < /dev/null`
         .cwd(tmp)
         .env(env)
         .nothrow()

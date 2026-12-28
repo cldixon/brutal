@@ -1,0 +1,52 @@
+import type { ReportInput } from "@brutal-ai/schema";
+import { newId, type ProjectReports, type ReportFilter } from "./reports";
+
+/** A project's Durable Object as the Worker calls it: `insert` also takes the report's id. */
+export type ProjectStub = Omit<ProjectReports, "insert"> & {
+  insert(
+    input: ReportInput,
+    keyId: string | null,
+    id: string,
+  ): ReturnType<ProjectReports["insert"]>;
+};
+
+const RETRY_MS = [100, 400, 1500];
+
+/**
+ * A project's reports, through its Durable Object. Cloudflare resets objects on every deploy and
+ * now and then besides, and a call that meets one throws, so calls are tried again, each time on
+ * a new stub (one that has thrown stays broken). Every call is safe to repeat: a report's id is
+ * made here, so a filing whose answer was lost is not stored twice. An overloaded object is left
+ * alone.
+ */
+export function projectReports(
+  stub: () => ProjectStub,
+  sleep: (ms: number) => Promise<unknown> = (ms) => new Promise((done) => setTimeout(done, ms)),
+): ProjectReports {
+  const call = async <T>(run: (stub: ProjectStub) => Promise<T>): Promise<T> => {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await run(stub());
+      } catch (error) {
+        const wait = RETRY_MS[attempt];
+        const { overloaded } = error as { overloaded?: boolean };
+        if (wait === undefined || overloaded) throw error;
+        console.warn(`A project's Durable Object failed; trying again in ${wait} ms`, error);
+        await sleep(wait);
+      }
+    }
+  };
+  return {
+    insert: (input, keyId) => {
+      const id = newId("rep");
+      return call((s) => s.insert(input, keyId, id));
+    },
+    get: (id) => call((s) => s.get(id)),
+    list: (filter?: ReportFilter) => call((s) => s.list(filter)),
+    update: (id, update) => call((s) => s.update(id, update)),
+    delete: (id) => call((s) => s.delete(id)),
+    deleteConversation: (id) => call((s) => s.deleteConversation(id)),
+    retention: () => call((s) => s.retention()),
+    setRetention: (days) => call((s) => s.setRetention(days)),
+  };
+}

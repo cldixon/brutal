@@ -11,7 +11,7 @@ export {
   type BrutalFile,
   CONFIG_FILE,
   loadConfig,
-} from "../worker/config.ts";
+} from "../worker/settings.ts";
 
 /** The prebuilt Worker the package ships, next to the bundled config.js. */
 const BUNDLED_WORKER = join(import.meta.dirname, "worker", "index.js");
