@@ -485,7 +485,7 @@ export async function accessToken(
 
 /** Where a connect attempt returns to: a path on this site only. */
 function safeReturn(path: string | undefined): string {
-  if (!path || !path.startsWith("/") || path.startsWith("//") || path.includes("\\")) {
+  if (!path?.startsWith("/") || path.startsWith("//") || path.includes("\\")) {
     return "/projects";
   }
   return path.slice(0, 500);
@@ -528,8 +528,8 @@ export function registerIntegrationRoutes(
       }
     };
 
-  const callbackUrl = (env: Bindings, req: Request, p: ProviderId) =>
-    `${env.APP_ORIGIN ?? new URL(req.url).origin}/api/integrations/${p}/callback`;
+  const callbackUrl = (req: Request, p: ProviderId) =>
+    `${new URL(req.url).origin}/api/integrations/${p}/callback`;
 
   const sessionHash = async (c: Parameters<MiddlewareHandler<AppEnv>>[0]) =>
     sha256(getCookie(c, SESSION_COOKIE) ?? "");
@@ -584,7 +584,7 @@ export function registerIntegrationRoutes(
       const url = PROVIDER[p].authorizeUrl(c.env, {
         state,
         challenge,
-        redirect: callbackUrl(c.env, c.req.raw, p),
+        redirect: callbackUrl(c.req.raw, p),
       });
       return c.redirect(url, 302);
     }),
@@ -634,7 +634,7 @@ export function registerIntegrationRoutes(
       const tokens = await PROVIDER[p].exchange(f, c.env, {
         code,
         verifier: saved.verifier,
-        redirect: callbackUrl(c.env, c.req.raw, p),
+        redirect: callbackUrl(c.req.raw, p),
       });
       const account = await PROVIDER[p].account(f, tokens.access_token);
       await saveConnection(db, key, c.var.user.id, p, account, tokens);
@@ -716,7 +716,7 @@ export function registerIntegrationRoutes(
       const key = await ready(c.env, row.provider);
       const f = deps.providerFetch(c.env);
       const token = await accessToken(c.var.db, key, f, c.env, row);
-      const origin = c.env.APP_ORIGIN ?? new URL(c.req.url).origin;
+      const origin = new URL(c.req.url).origin;
       const content = issueContent(report, reportUrl(origin, c.var.project.id, report.id));
       const url = await PROVIDER[row.provider].createIssue(f, token, target, content);
       const updated = await c.var.reports.update(report.id, { status: "linked", issue_url: url });

@@ -2,7 +2,6 @@ import {
   AuthorizationError,
   CimdFetchError,
   type ConsentDescription,
-  type OAuthHelpers,
 } from "@cloudflare/workers-oauth-provider";
 import type { Context, Hono } from "hono";
 import { getCookie } from "hono/cookie";
@@ -12,42 +11,40 @@ import {
   type Key,
   type KeyKind,
   listProjects,
-  migrated,
   type Project,
   SESSION_COOKIE,
   sessionUser,
   type User,
 } from "./accounts";
+import type { AppEnv } from "./app";
+import { htmlPage } from "./pages";
+import { ACCESS_PATH } from "./signin";
 
 /**
  * Connecting an app (claude.ai's connectors, any MCP client that speaks OAuth) to one project,
- * after Tempra's (cldixon/tempra, worker/src/oauth/): the provider in worker.ts serves discovery,
- * /register and /token and guards /mcp; this is the consent at /authorize, for the signed-in
- * person. A connection reaches one project of theirs; what it may do is the host's: on the app's
- * host it files reports (as an ingest key), on the review host it reads and triages them (as a
- * read key).
+ * after Tempra's (cldixon/tempra, worker/src/oauth/): the authorization server in worker.ts
+ * serves discovery, /register and /token; this is the consent at /authorize, for the signed-in
+ * owner. A connection reaches one project; what it may do is decided by the MCP server it asked
+ * for (its `resource`): the feedback server files reports (as an ingest key), the review server
+ * reads and triages them (as a read key).
  */
-
-/** OAuth scopes. A grant never carries more than the person approved. */
-export const SCOPES = ["brutal:report", "brutal:triage"];
 
 /**
- * Which MCP server a host serves: "report" (FEEDBACK_ORIGIN: `report_feedback`, for agents using
- * someone's tools) or "review" (REVIEW_ORIGIN: the triage tools, for the developers' coding
- * agents); null for the app's own host, which serves neither.
+ * The two MCP servers: "report" (the feedback server: `report_feedback` alone, for agents using
+ * someone's tools) and "review" (the triage tools, for the developers' coding agents).
  */
 export type Role = "report" | "review";
+export const ROLES: Role[] = ["report", "review"];
 
-export function roleOf(
-  origin: string,
-  env: { FEEDBACK_ORIGIN?: string; REVIEW_ORIGIN?: string },
-): Role | null {
-  if (env.REVIEW_ORIGIN && origin === env.REVIEW_ORIGIN) return "review";
-  if (env.FEEDBACK_ORIGIN && origin === env.FEEDBACK_ORIGIN) return "report";
-  return null;
+/** Each server's path. Apart, so an agent given one is never told of the other. */
+export const MCP_PATHS: Record<Role, string> = { report: "/feedback/mcp", review: "/review/mcp" };
+
+/** The server an authorization asked for; the feedback server, which can do less, if unsaid. */
+function roleOf(resource: string | undefined): Role {
+  return resource && new URL(resource).pathname === MCP_PATHS.review ? "review" : "report";
 }
 
-/** The scopes a host's connections get. */
+/** The scopes a server's connections get. */
 export function scopesFor(role: Role): string[] {
   return role === "review" ? ["brutal:triage"] : ["brutal:report"];
 }
@@ -61,7 +58,7 @@ export interface Grant {
   kind: KeyKind;
 }
 
-/** What the provider passes to /mcp: a connection's grant, or one of our own keys. */
+/** What an MCP server gets with a request: a connection's grant, or one of our own keys. */
 export interface GrantProps {
   grant?: Grant;
   key?: Key;
@@ -74,50 +71,10 @@ export interface GrantMetadata {
   client: string;
 }
 
-type Env = {
-  Bindings: {
-    DB: D1Database;
-    OAUTH_PROVIDER?: OAuthHelpers;
-    FEEDBACK_ORIGIN?: string;
-    REVIEW_ORIGIN?: string;
-  };
-};
-
-/** The consent page's look: the app's minimal stylesheet (app/public/consent.css). */
-const HEADERS: Record<string, string> = {
-  // Approving redirects to the app's own address, which the form's action must be allowed.
-  "Content-Security-Policy":
-    "default-src 'none'; style-src 'self'; form-action 'self' https: http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'",
-  "Cache-Control": "no-store",
-  "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "same-origin",
-};
-
-function page(body: unknown, headers?: Headers, status = 200): Response {
-  const h = new Headers(headers);
-  for (const [k, v] of Object.entries(HEADERS)) h.set(k, v);
-  h.set("Content-Type", "text/html; charset=utf-8");
-  const doc = html`<!doctype html>
-    <html lang="en">
-      <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="robots" content="noindex" />
-        <title>Connect an app · Brutal</title>
-        <link rel="stylesheet" href="/consent.css" />
-      </head>
-      <body>
-        <main>
-          <p class="brand">Brutal</p>
-          ${body}
-        </main>
-      </body>
-    </html>`;
-  return new Response(doc.toString(), { status, headers: h });
-}
+const TITLE = "Connect an app";
 
 function message(title: string, text: string, status: number): Response {
-  return page(html`<h1>${title}</h1><p>${text}</p>`, undefined, status);
+  return htmlPage(TITLE, html`<h1>${title}</h1><p>${text}</p>`, { status });
 }
 
 interface Form {
@@ -185,16 +142,15 @@ function authError(e: unknown): Response {
 }
 
 /** The signed-in person, or the redirect to sign in that comes back here. */
-async function personOr<E extends Env>(c: Context<E>): Promise<User | Response> {
-  const db = await migrated(c.env.DB);
+async function personOr(c: Context<AppEnv>): Promise<User | Response> {
   const secret = getCookie(c, SESSION_COOKIE);
-  const user = secret ? await sessionUser(db, secret) : null;
+  const user = secret ? await sessionUser(c.var.db, secret) : null;
   if (user) return user;
   const self = new URL(c.req.url);
-  return c.redirect(`/sign-in?next=${encodeURIComponent(self.pathname + self.search)}`);
+  return c.redirect(`${ACCESS_PATH}?next=${encodeURIComponent(self.pathname + self.search)}`);
 }
 
-export function registerConsentRoutes<E extends Env>(app: Hono<E>) {
+export function registerConsentRoutes(app: Hono<AppEnv>) {
   app.get("/authorize", async (c) => {
     const user = await personOr(c);
     if (user instanceof Response) return user;
@@ -203,18 +159,19 @@ export function registerConsentRoutes<E extends Env>(app: Hono<E>) {
     try {
       const request = await oauth.parseAuthRequest(c.req.raw);
       const details = await oauth.describeConsent(request);
-      const projects = await listProjects(await migrated(c.env.DB), user.id);
+      const projects = await listProjects(c.var.db, user.id);
       const consent = await oauth.beginConsent(request);
-      return page(
+      return htmlPage(
+        TITLE,
         consentPage({
           details,
           handle: consent.handle,
           email: user.email,
           projects,
           form: { project: projects[0]?.id ?? "new", newProject: "" },
-          role: roleOf(new URL(c.req.url).origin, c.env) ?? "report",
+          role: roleOf(request.resource),
         }),
-        consent.headers,
+        { headers: consent.headers },
       );
     } catch (e) {
       return authError(e);
@@ -226,7 +183,7 @@ export function registerConsentRoutes<E extends Env>(app: Hono<E>) {
     if (user instanceof Response) return user;
     const oauth = c.env.OAUTH_PROVIDER;
     if (!oauth) return message("Unavailable", "Connecting apps isn't set up here.", 503);
-    const db = await migrated(c.env.DB);
+    const db = c.var.db;
     const body = await c.req.formData();
     const handle = String(body.get("handle") ?? "");
     try {
@@ -238,7 +195,6 @@ export function registerConsentRoutes<E extends Env>(app: Hono<E>) {
         project: String(body.get("project") ?? ""),
         newProject: String(body.get("new_project") ?? "").trim(),
       };
-      const role = roleOf(new URL(c.req.url).origin, c.env) ?? "report";
       const projects = await listProjects(db, user.id);
       const problem =
         form.project === "new"
@@ -251,12 +207,13 @@ export function registerConsentRoutes<E extends Env>(app: Hono<E>) {
       // The form posts to its own URL, so the original authorization request is in the query.
       const oauthReq = await oauth.parseAuthRequest(new Request(c.req.url));
       const details = await oauth.describeConsent(oauthReq);
+      const role = roleOf(oauthReq.resource);
       if (problem) {
         // The handle is still unused, so the same page can be shown again with the problem.
-        return page(
+        return htmlPage(
+          TITLE,
           consentPage({ details, handle, email: user.email, projects, form, role, error: problem }),
-          undefined,
-          400,
+          { status: 400 },
         );
       }
       const scope = scopesFor(role);

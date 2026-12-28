@@ -5,6 +5,7 @@
   },
   "include": [
     "worker.ts",
+    "worker.test.ts",
     "cloudflare.config.ts",
     "wrangler.config.ts",
     ".cloudflare/types/index.d.ts"

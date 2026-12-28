@@ -1,6 +1,6 @@
 ---
 /**
- * Every page: Docs and Sign in, the page, a quiet footer. Pages other than the landing page
+ * Every page: links to the docs and the source, the page, a quiet footer. Pages other than the landing page
  * (whose hero is the wordmark) also get the name, linking home. The look comes from
  * @brutal-ai/design's tokens; site.css only lays the pages out.
  */
@@ -15,8 +15,10 @@ interface Props {
   noindex?: boolean;
   /** Show the name in the header; the landing page leaves it to its hero. */
   brand?: boolean;
+  /** This page's address as markdown. */
+  markdown?: string;
 }
-const { title, description, noindex = false, brand = true } = Astro.props;
+const { title, description, noindex = false, brand = true, markdown } = Astro.props;
 ---
 
 <!doctype html>
@@ -26,6 +28,7 @@ const { title, description, noindex = false, brand = true } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
     {noindex && <meta name="robots" content="noindex" />}
   </head>
   <body>
@@ -33,7 +36,7 @@ const { title, description, noindex = false, brand = true } = Astro.props;
       {brand && <a class="brand" href="/">Brutal</a>}
       <nav aria-label="Site">
         <a href="/docs">Docs</a>
-        <a href="/sign-in">Sign in</a>
+        <a href="https://github.com/cldixon/brutal">GitHub</a>
       </nav>
     </header>
     <main>

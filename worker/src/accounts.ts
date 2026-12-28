@@ -1,7 +1,10 @@
 /**
- * The account layer in D1: people, sign-in codes, sessions, projects and their keys. Each
+ * The account layer in D1: the instance's owner, sessions, projects and their keys. Each
  * project's reports live in its own Durable Object (src/project.ts), never here. Every query
  * about a project is scoped to its owner. Adapted from Tempra (cldixon/tempra, worker/src).
+ *
+ * Free of Worker APIs beyond D1's shape: the `brutal` CLI (instance/cli) runs the same functions
+ * over Cloudflare's D1 API to migrate, set the owner, and make projects and keys.
  */
 
 type Migration = { name: string; statements: string[] };
@@ -97,6 +100,21 @@ const MIGRATIONS: Migration[] = [
       )`,
     ],
   },
+  {
+    // Self-hosted: one owner per instance, set by `brutal setup`, who signs in through Cloudflare
+    // Access. The hosted service's sign-in codes, invites and waitlist are gone with it.
+    name: "0004_instance_owner",
+    statements: [
+      `CREATE TABLE instance (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        owner_id TEXT NOT NULL,
+        claimed_at TEXT NOT NULL
+      )`,
+      "DROP TABLE signin_codes",
+      "DROP TABLE invites",
+      "DROP TABLE waitlist",
+    ],
+  },
 ];
 
 /**
@@ -161,186 +179,50 @@ export function newId(prefix: string): string {
 
 const now = () => new Date().toISOString();
 
-// --- People and sign-in codes -----------------------------------------------------------------
+// --- The owner --------------------------------------------------------------------------------
 
 export interface User {
   id: string;
   email: string;
 }
 
-export const CODE_MINUTES = 15;
-export const CODE_TRIES = 5;
-/** A new code for the same email waits this long after the last one. */
-export const CODE_RESEND_SECONDS = 30;
-
-/** Crockford's base32: no I, L, O or U, so nothing reads as another (Tempra's codes). */
-const CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-const CODE_LENGTH = 8;
-
-export function newCode(): string {
-  // 32 divides 256, so a byte's low five bits are uniform.
-  return Array.from(
-    crypto.getRandomValues(new Uint8Array(CODE_LENGTH)),
-    (b) => CODE_ALPHABET[b & 31],
-  ).join("");
-}
-
-/** A code as typed: any case, dashes or spaces; O reads as 0, I and L as 1. Null if it can't be one. */
-export function normalizeCode(typed: string): string | null {
-  const code = typed.toUpperCase().replace(/[\s-]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
-  if (code.length !== CODE_LENGTH) return null;
-  return [...code].every((ch) => CODE_ALPHABET.includes(ch)) ? code : null;
-}
-
-const codeHash = (email: string, code: string) => sha256(`${email}\n${code}`);
-
-export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL = /^[^\s@]+@[^\s@]+$/;
 export const normalizeEmail = (email: string) => email.trim().toLowerCase();
+/** Whether an (already normalized) email may own an instance. */
+export const emailOk = (email: string) => EMAIL.test(email) && email.length <= 254;
 
-/**
- * Makes a sign-in code for `email`, replacing any earlier one. Null when one was made too
- * recently (the caller says to wait), so a script cannot mail someone repeatedly.
- */
-export async function issueCode(db: D1Database, email: string): Promise<string | null> {
-  const last = await db
-    .prepare("SELECT created_at FROM signin_codes WHERE email = ?")
-    .bind(email)
-    .first<{ created_at: string }>();
-  if (last && Date.now() - Date.parse(last.created_at) < CODE_RESEND_SECONDS * 1000) return null;
-  const code = newCode();
-  await db
+/** The instance's owner, or null before `brutal setup` has set one. */
+export async function instanceOwner(db: D1Database): Promise<User | null> {
+  return db
     .prepare(
-      `INSERT INTO signin_codes (email, code_hash, tries, created_at, expires_at)
-       VALUES (?, ?, 0, ?, ?)
-       ON CONFLICT (email) DO UPDATE SET code_hash = excluded.code_hash, tries = 0,
-         created_at = excluded.created_at, expires_at = excluded.expires_at`,
+      `SELECT users.id AS id, users.email AS email
+       FROM instance JOIN users ON users.id = instance.owner_id WHERE instance.id = 1`,
     )
-    .bind(
-      email,
-      await codeHash(email, code),
-      now(),
-      new Date(Date.now() + CODE_MINUTES * 60_000).toISOString(),
-    )
-    .run();
-  return code;
-}
-
-export type CodeCheck = { ok: true; user: User } | { ok: false; why: "wrong" | "expired" };
-
-/**
- * Uses a code: right, unexpired and within its tries, it is consumed and the person's account is
- * found or made. A wrong code counts a try; the last try or an expired code removes it.
- */
-export async function useCode(db: D1Database, email: string, typed: string): Promise<CodeCheck> {
-  const row = await db
-    .prepare("SELECT code_hash, tries, expires_at FROM signin_codes WHERE email = ?")
-    .bind(email)
-    .first<{ code_hash: string; tries: number; expires_at: string }>();
-  if (!row || Date.parse(row.expires_at) < Date.now() || row.tries >= CODE_TRIES) {
-    if (row) await db.prepare("DELETE FROM signin_codes WHERE email = ?").bind(email).run();
-    return { ok: false, why: "expired" };
-  }
-  const code = normalizeCode(typed);
-  if (!code || (await codeHash(email, code)) !== row.code_hash) {
-    await db.prepare("UPDATE signin_codes SET tries = tries + 1 WHERE email = ?").bind(email).run();
-    return { ok: false, why: "wrong" };
-  }
-  await db.prepare("DELETE FROM signin_codes WHERE email = ?").bind(email).run();
-  let user = await db
-    .prepare("SELECT id, email FROM users WHERE email = ?")
-    .bind(email)
     .first<User>();
-  if (!user) {
-    user = { id: newId("usr"), email };
-    await db
-      .prepare("INSERT INTO users (id, email, created_at) VALUES (?, ?, ?)")
-      .bind(user.id, email, now())
-      .run();
-  }
-  return { ok: true, user };
 }
 
-// --- Invites and the waitlist ----------------------------------------------------------------
-
-/** Whether `email` may get a sign-in code under invite-only sign-up: an account, or an invite. */
-export async function mayGetCode(db: D1Database, email: string): Promise<boolean> {
-  const row = await db
-    .prepare(
-      `SELECT 1 FROM users WHERE email = ?1
-       UNION SELECT 1 FROM invites WHERE email = ?1 LIMIT 1`,
-    )
-    .bind(email)
-    .first();
-  return row !== null;
-}
-
-/** Puts `email` on the waitlist; true the first time, so it is told (and the operator) once. */
-export async function joinWaitlist(db: D1Database, email: string): Promise<boolean> {
-  const result = await db
-    .prepare("INSERT OR IGNORE INTO waitlist (email, created_at) VALUES (?, ?)")
-    .bind(email, now())
+/**
+ * Makes `rawEmail` the owner while nobody is; returns whoever owns the instance after, so a
+ * second claim changes nothing and is told whose it is.
+ */
+export async function claimInstance(db: D1Database, rawEmail: string): Promise<User> {
+  const email = normalizeEmail(rawEmail);
+  const already = await instanceOwner(db);
+  if (already) return already;
+  await db
+    .prepare("INSERT OR IGNORE INTO users (id, email, created_at) VALUES (?, ?, ?)")
+    .bind(newId("usr"), email, now())
     .run();
-  return (result.meta.changes ?? 0) > 0;
-}
-
-/** What the operator's admin page shows: who waits, who's invited, who has an account. */
-export interface AdminView {
-  waiting: { email: string; created_at: string }[];
-  invites: { email: string; created_at: string; signed_up: number }[];
-  users: { email: string; created_at: string; projects: number }[];
-}
-
-export async function adminView(db: D1Database): Promise<AdminView> {
-  const [waiting, invites, users] = await db.batch([
-    db.prepare(
-      "SELECT email, created_at FROM waitlist WHERE decision IS NULL ORDER BY created_at DESC",
-    ),
-    db.prepare(
-      `SELECT invites.email AS email, invites.created_at AS created_at,
-         EXISTS (SELECT 1 FROM users WHERE users.email = invites.email) AS signed_up
-       FROM invites ORDER BY invites.created_at DESC`,
-    ),
-    db.prepare(
-      `SELECT users.email AS email, users.created_at AS created_at,
-         (SELECT COUNT(*) FROM projects WHERE projects.owner_id = users.id) AS projects
-       FROM users ORDER BY users.created_at DESC`,
-    ),
-  ]);
-  return {
-    waiting: (waiting?.results ?? []) as AdminView["waiting"],
-    invites: (invites?.results ?? []) as AdminView["invites"],
-    users: (users?.results ?? []) as AdminView["users"],
-  };
-}
-
-/** Invites `email` (and closes its waitlist entry); true when it wasn't invited already. */
-export async function invite(db: D1Database, email: string): Promise<boolean> {
-  const [added] = await db.batch([
-    db
-      .prepare("INSERT OR IGNORE INTO invites (email, created_at) VALUES (?, ?)")
-      .bind(email, now()),
-    db
-      .prepare(
-        "UPDATE waitlist SET decision = 'invited', decided_at = ? WHERE email = ? AND decision IS NULL",
-      )
-      .bind(now(), email),
-  ]);
-  return (added?.meta.changes ?? 0) > 0;
-}
-
-/** Withdraws an invite; an account made with it stays. */
-export async function uninvite(db: D1Database, email: string): Promise<void> {
-  await db.prepare("DELETE FROM invites WHERE email = ?").bind(email).run();
-}
-
-/** Dismisses a waiting email: it leaves the list and is not invited. */
-export async function dismiss(db: D1Database, email: string): Promise<void> {
   await db
     .prepare(
-      "UPDATE waitlist SET decision = 'dismissed', decided_at = ? WHERE email = ? AND decision IS NULL",
+      `INSERT OR IGNORE INTO instance (id, owner_id, claimed_at)
+       SELECT 1, users.id, ? FROM users WHERE users.email = ?`,
     )
     .bind(now(), email)
     .run();
+  const owner = await instanceOwner(db);
+  if (!owner) throw new Error("The instance's owner could not be recorded.");
+  return owner;
 }
 
 // --- Sessions ---------------------------------------------------------------------------------

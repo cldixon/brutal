@@ -107,12 +107,24 @@ h2 {
 }
 
 /* Docs */
+.docs-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--brutal-space-2) var(--brutal-space-4);
+  margin-top: var(--brutal-space-5);
+}
+.docs-nav [aria-current] {
+  font-weight: 700;
+  text-decoration: none;
+}
 .prose :not(pre) > code {
+  overflow-wrap: anywhere;
   padding: 0.05em 0.25em;
   background: var(--brutal-color-tint);
 }
 pre {
-  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
   padding: var(--brutal-space-3);
   background: var(--brutal-color-tint);
   font-size: var(--brutal-text-sm);

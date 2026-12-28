@@ -34,8 +34,11 @@ export async function api<T>(
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
   });
   const data = (await res.json().catch(() => ({}))) as { error?: string };
-  if (res.status === 401 && !path.startsWith("/sign-in") && path !== "/me") {
-    navigate(`/sign-in?next=${encodeURIComponent(location.pathname)}`, true);
+  if (res.status === 401 && path !== "/me") {
+    // Several calls can be refused at once; the first remembers the page.
+    if (location.pathname !== "/sign-in") {
+      navigate(`/sign-in?next=${encodeURIComponent(location.pathname)}`, true);
+    }
   }
   if (!res.ok)
     throw new ApiError(data.error ?? `Something went wrong (${res.status}).`, res.status);

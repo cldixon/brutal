@@ -1,4 +1,7 @@
+---
 name: CI
+# Checks only: nothing here deploys. thatsbrutal.fyi is deployed by site.yml, the npm packages by
+# release.yml, and each instance from its own repository.
 on:
   pull_request:
   push:
@@ -15,28 +18,25 @@ jobs:
       - run: bun run build
       - run: bun run check
       - run: bun run --cwd site deploy:dry
-      - run: bun run --cwd worker deploy:dry
-      - run: bun run --cwd admin deploy:dry
-      - run: bun run pack
+      # The packages as an owner gets them: packed, installed in a new folder, a dry-run deploy.
+      - run: bun run smoke
 
-  # After every green push to main, in the order they bind to each other: the landing page
-  # (brutal-site), the app (brutal), then the operator's portal (brutal-admin, behind Cloudflare
-  # Access). Without the repo secret CLOUDFLARE_API_TOKEN nothing deploys; without OPERATOR_EMAIL
-  # the portal is skipped. Hosts and the mail address are in deploy.config.ts.
-  deploy:
+  # A real instance, brutal-e2e-<random>, made and destroyed in the Cloudflare account. Needs the
+  # repo secret CLOUDFLARE_API_TOKEN, which a fork's pull request never gets.
+  e2e:
     needs: check
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     concurrency:
-      group: deploy
-      cancel-in-progress: false
+      group: e2e
+      cancel-in-progress: false # a cancelled run would leave its instance behind
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      OPERATOR_EMAIL: ${{ secrets.OPERATOR_EMAIL }}
     steps:
-      - name: No token, no deploy
+      - name: No token, no instance
         if: env.CLOUDFLARE_API_TOKEN == ''
-        run: echo "::notice::Not deploying. Add the CLOUDFLARE_API_TOKEN repo secret to deploy main."
+        run: echo "::notice::Skipped. Add the CLOUDFLARE_API_TOKEN repo secret to run e2e."
       - uses: actions/checkout@v5
         if: env.CLOUDFLARE_API_TOKEN != ''
       - uses: oven-sh/setup-bun@v2
@@ -45,15 +45,5 @@ jobs:
         if: env.CLOUDFLARE_API_TOKEN != ''
       - run: bun run build
         if: env.CLOUDFLARE_API_TOKEN != ''
-      - name: Landing page (brutal-site)
+      - run: bun run e2e
         if: env.CLOUDFLARE_API_TOKEN != ''
-        run: bun run --cwd site deploy
-      - name: App (brutal)
-        if: env.CLOUDFLARE_API_TOKEN != ''
-        run: bun run --cwd worker deploy
-      - name: Operator's portal (brutal-admin)
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.OPERATOR_EMAIL != ''
-        run: bun run --cwd admin deploy
-      - name: No OPERATOR_EMAIL, no portal
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.OPERATOR_EMAIL == ''
-        run: echo "::notice::The operator's portal was not deployed. Add the OPERATOR_EMAIL repo secret."

@@ -1,8 +1,10 @@
 import { Database } from "bun:sqlite";
+import { claimInstance, instanceOwner, migrated, newId, newSession } from "../src/accounts";
 import type { Deps } from "../src/app";
 import { type ProjectReports, ReportStore, type Sql } from "../src/reports";
 import { createWorker } from "../src/worker";
 import { bunD1 } from "./d1";
+import { accessSigner } from "./jwt";
 import { memoryKV } from "./kv";
 
 /** A SQLite handle over bun:sqlite, standing in for a Durable Object's storage. */
@@ -15,10 +17,24 @@ export function bunSql(db = new Database(":memory:")): Sql {
   };
 }
 
-/** The app in process: D1 over bun:sqlite, one in-memory store per project, mail captured. */
+export const ACCESS = { team: "acme.cloudflareaccess.com", aud: "aud1" };
+export const access = await accessSigner();
+
+/** The header Cloudflare Access adds once it has signed `email` in. */
+export async function accessToken(email: string, over: Record<string, unknown> = {}) {
+  const token = await access.sign({
+    aud: [ACCESS.aud],
+    iss: `https://${ACCESS.team}`,
+    email,
+    exp: Date.now() / 1000 + 300,
+    ...over,
+  });
+  return { "cf-access-jwt-assertion": token };
+}
+
+/** The app in process: D1 over bun:sqlite, one in-memory store per project, a test Access team. */
 export function harness(env: Record<string, unknown> = {}, deps: Partial<Deps> = {}) {
   const stores = new Map<string, ReportStore>();
-  const mail: { to: string; subject: string; text: string }[] = [];
   const worker = createWorker({
     reports(_env, projectId): ProjectReports {
       let store = stores.get(projectId);
@@ -46,23 +62,18 @@ export function harness(env: Record<string, unknown> = {}, deps: Partial<Deps> =
         setRetention: async (days) => s.setRetention(days),
       };
     },
-    mailer: () => async (to, subject, text) => {
-      mail.push({ to, subject, text });
-    },
+    accessKeys: async () => [access.jwk],
     // No real network in tests: a test that calls a provider passes its fake server.
     providerFetch: () => async (url) => {
       throw new Error(`No network in tests: ${url}`);
     },
     ...deps,
   });
-  // Open sign-up unless a test says otherwise; production is invite-only.
   const bindings = {
     DB: bunD1(),
     OAUTH_KV: memoryKV(),
-    SIGNUP: "open",
-    APP_ORIGIN: "https://brutal.test",
-    FEEDBACK_ORIGIN: "https://feedback.brutal.test",
-    REVIEW_ORIGIN: "https://review.brutal.test",
+    ACCESS_TEAM: ACCESS.team,
+    ACCESS_AUD: ACCESS.aud,
     ...env,
   };
   const ctx = {
@@ -106,14 +117,25 @@ export function harness(env: Record<string, unknown> = {}, deps: Partial<Deps> =
       bindings,
     );
 
-  /** Signs `email` in through the mailed code; returns the session cookie. */
+  /**
+   * A session cookie for `email`. The first is made the instance's owner and signs in through
+   * Access; any other gets an account and a session directly, which the instance never gives out
+   * today, to check that projects are scoped to their owner all the same.
+   */
   async function signIn(email: string): Promise<string> {
-    const sent = await call("/api/sign-in", { method: "POST", body: { email } });
-    if (sent.status !== 200) throw new Error(`sign-in: ${sent.status} ${await sent.text()}`);
-    const code = mail.at(-1)?.text.match(/code is (\w+)/)?.[1] ?? "";
-    const verified = await call("/api/sign-in/verify", { method: "POST", body: { email, code } });
-    const cookie = verified.headers.get("set-cookie")?.split(";")[0];
-    if (!cookie) throw new Error("no session cookie");
+    const db = await migrated(bindings.DB);
+    const owner = (await instanceOwner(db)) ?? (await claimInstance(db, email));
+    if (owner.email !== email.toLowerCase()) {
+      const id = newId("usr");
+      await db
+        .prepare("INSERT INTO users (id, email, created_at) VALUES (?, ?, ?)")
+        .bind(id, email, "x")
+        .run();
+      return `__Host-brutal_session=${await newSession(db, id)}`;
+    }
+    const res = await call("/sign-in/access", { headers: await accessToken(email) });
+    const cookie = res.headers.get("set-cookie")?.split(";")[0];
+    if (!cookie) throw new Error(`sign-in: ${res.status} ${await res.text()}`);
     return cookie;
   }
 
@@ -132,7 +154,7 @@ export function harness(env: Record<string, unknown> = {}, deps: Partial<Deps> =
       bindings,
     );
 
-  return { app, bindings, call, keyed, signIn, mail, stores };
+  return { app, bindings, call, keyed, signIn, stores };
 }
 
 /**

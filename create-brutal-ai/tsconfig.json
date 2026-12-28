@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "types": ["@types/bun"] },
+  // D1Database, through the CLI code this shares, comes from the Worker's generated types.
+  "include": ["src", "../worker/.cloudflare/types/index.d.ts"]
+}

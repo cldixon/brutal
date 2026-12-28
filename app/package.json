@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "svelte": "^5.57.2",
+    "@brutal-ai/design": "workspace:*",
     "@brutal-ai/schema": "workspace:*"
   },
   "devDependencies": {

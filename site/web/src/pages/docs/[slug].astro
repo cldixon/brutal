@@ -1,0 +1,12 @@
+---
+import { type Doc, docs } from "../../docs";
+import Docs from "../../layouts/Docs.astro";
+
+export const getStaticPaths = () =>
+  docs
+    .filter((d) => d.slug !== "index")
+    .map((doc) => ({ params: { slug: doc.slug }, props: { doc } }));
+const { doc } = Astro.props as { doc: Doc };
+---
+
+<Docs doc={doc} />

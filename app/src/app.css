@@ -84,6 +84,12 @@ button {
 button {
   cursor: pointer;
 }
+a.button {
+  display: inline-block;
+  padding: 0.35rem 0.6rem;
+  text-decoration: none;
+}
+a.button,
 button.primary {
   background: #111;
   color: #fff;
@@ -98,4 +104,30 @@ button.link {
   border: 1px solid #111;
   padding: 0.75rem;
   margin: 0.5rem 0 1rem;
+}
+
+/* The sign-in page: one sentence, with the wordmark set into it at full size. */
+.hello {
+  padding-top: clamp(1.5rem, 12vh, 7rem);
+  font-size: var(--brutal-text-lg);
+}
+.hello h1 {
+  margin: 0 0 var(--brutal-space-5);
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  line-height: 1.2;
+}
+.hello .brutal-wordmark {
+  display: block;
+  width: fit-content;
+  margin: 0.08em 0 0;
+  font-size: clamp(3rem, 19vw, 13rem);
+}
+.hello .button {
+  padding: 0.7rem 1.4rem;
+  font-weight: 700;
+}
+.hello .docs strong {
+  font-family: var(--brutal-font-display);
+  font-weight: 400;
+  text-transform: uppercase;
 }

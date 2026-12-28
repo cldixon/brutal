@@ -34,7 +34,7 @@ async function setup(env: Record<string, unknown>) {
     h.keyed(k, "/v1/reports", { method: "POST", body: JSON.stringify(body) });
   const stored = async () =>
     ((await (await h.keyed(read, "/v1/reports")).json()) as { reports: unknown[] }).reports.length;
-  const connect = async (k: string, at = "https://feedback.brutal.test") => {
+  const connect = async (k: string, at = "https://brutal.test/feedback") => {
     const client = new Client({ name: "test", version: "0" });
     await client.connect(
       new StreamableHTTPClientTransport(new URL(`${at}/mcp`), {
@@ -113,7 +113,7 @@ describe("rate limits on filing", () => {
         (await s.h.call(`/api/projects/${s.project.id}/reports`, { cookie: s.cookie })).status,
       ).toBe(200);
     }
-    const dev = await s.connect(s.read, "https://review.brutal.test");
+    const dev = await s.connect(s.read, "https://brutal.test/review");
     for (let i = 0; i < 5; i++) {
       const listed = await dev.callTool({ name: "list_reports", arguments: {} });
       expect(listed.isError).toBeFalsy();

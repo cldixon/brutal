@@ -5,8 +5,9 @@ import { harness } from "./harness";
 
 /** The connector flow as claude.ai drives it (after Tempra's worker/test/oauth-flow.ts). */
 const ORIGIN = "https://brutal.test";
-const FEEDBACK = "https://feedback.brutal.test";
-const REVIEW = "https://review.brutal.test";
+/** The two MCP servers: `<at>/mcp`. */
+const FEEDBACK = `${ORIGIN}/feedback`;
+const REVIEW = `${ORIGIN}/review`;
 const REDIRECT = "https://claude.ai/api/mcp/auth_callback";
 
 const b64url = (bytes: Uint8Array) =>
@@ -19,8 +20,8 @@ type H = ReturnType<typeof harness>;
 const req = (h: H, path: string, init: RequestInit = {}) =>
   h.app.request(new Request(new URL(path, ORIGIN), init));
 
-async function register(h: H, at = FEEDBACK) {
-  const r = await req(h, `${at}/register`, {
+async function register(h: H) {
+  const r = await req(h, "/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -48,7 +49,7 @@ async function begin(h: H, clientId: string, cookie: string, at = FEEDBACK) {
     code_challenge_method: "S256",
     resource: `${at}/mcp`,
   });
-  const url = `${at}/authorize?${query}`;
+  const url = `${ORIGIN}/authorize?${query}`;
   const page = await req(h, url, { headers: { cookie } });
   const html = await page.text();
   const handle = /name="handle" value="([^"]+)"/.exec(html)?.[1] ?? "";
@@ -73,7 +74,7 @@ async function approve(
 }
 
 async function exchange(h: H, clientId: string, location: string, verifier: string, at = FEEDBACK) {
-  const r = await req(h, `${at}/token`, {
+  const r = await req(h, "/token", {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
@@ -110,7 +111,7 @@ async function connect(h: H, at: string, project?: string) {
         await h.call("/api/projects", { method: "POST", body: { name: "Otto" }, cookie })
       ).json()) as { id: string }
     ).id;
-  const clientId = await register(h, at);
+  const clientId = await register(h);
   const flow = await begin(h, clientId, cookie, at);
   const done = await approve(h, flow, { project: id });
   expect(done.status).toBe(302);
@@ -121,22 +122,39 @@ async function connect(h: H, at: string, project?: string) {
 }
 
 describe("connecting an app over OAuth", () => {
-  test("discovery says where to register and sign in", async () => {
+  test("discovery: each server names itself and one authorization server", async () => {
     const h = harness();
-    const meta = (await (
-      await req(h, `${FEEDBACK}/.well-known/oauth-authorization-server`)
-    ).json()) as {
-      registration_endpoint: string;
-      authorization_endpoint: string;
-    };
-    expect(meta.registration_endpoint).toBe(`${FEEDBACK}/register`);
-    expect(meta.authorization_endpoint).toBe(`${FEEDBACK}/authorize`);
-    // The app's own host serves no MCP and no OAuth.
-    expect((await req(h, `${ORIGIN}/mcp`, { method: "POST" })).status).not.toBe(401);
-    expect((await req(h, `${ORIGIN}/register`, { method: "POST" })).status).not.toBe(201);
-    const unauthorized = await req(h, `${FEEDBACK}/mcp`, { method: "POST" });
-    expect(unauthorized.status).toBe(401);
-    expect(unauthorized.headers.get("www-authenticate")).toContain("resource_metadata");
+    for (const at of [FEEDBACK, REVIEW]) {
+      const unauthorized = await req(h, `${at}/mcp`, { method: "POST" });
+      expect(unauthorized.status).toBe(401);
+      const url = /resource_metadata="([^"]+)"/.exec(
+        unauthorized.headers.get("www-authenticate") ?? "",
+      )?.[1];
+      expect(url).toBe(`${ORIGIN}/.well-known/oauth-protected-resource${new URL(at).pathname}/mcp`);
+      const resource = (await (await req(h, url ?? "")).json()) as {
+        resource: string;
+        authorization_servers: string[];
+      };
+      expect(resource.resource).toBe(`${at}/mcp`);
+      expect(resource.authorization_servers).toEqual([ORIGIN]);
+    }
+    const meta = (await (await req(h, "/.well-known/oauth-authorization-server")).json()) as Record<
+      string,
+      string
+    >;
+    expect(meta.issuer).toBe(ORIGIN);
+    expect(meta.registration_endpoint).toBe(`${ORIGIN}/register`);
+    expect(meta.authorization_endpoint).toBe(`${ORIGIN}/authorize`);
+    expect(meta.token_endpoint).toBe(`${ORIGIN}/token`);
+  });
+
+  test("/mcp is neither server, and says where both are", async () => {
+    const h = harness();
+    const r = await req(h, "/mcp", { method: "POST" });
+    expect(r.status).toBe(404);
+    const { error } = (await r.json()) as { error: string };
+    expect(error).toContain("/feedback/mcp");
+    expect(error).toContain("/review/mcp");
   });
 
   test("signed out, the consent sends you to sign in and back", async () => {
@@ -145,7 +163,7 @@ describe("connecting an app over OAuth", () => {
     const flow = await begin(h, clientId, "");
     expect(flow.page.status).toBe(302);
     const to = new URL(flow.page.headers.get("location") ?? "", FEEDBACK);
-    expect(to.pathname).toBe("/sign-in");
+    expect(to.pathname).toBe("/sign-in/access");
     expect(to.searchParams.get("next")?.startsWith("/authorize?")).toBe(true);
   });
 
@@ -285,30 +303,4 @@ describe("connecting an app over OAuth", () => {
     ]);
     await expect(mcp(h, ingest, REVIEW)).rejects.toThrow();
   });
-
-  test("the MCP hosts' home is the app's", async () => {
-    const h = harness();
-    for (const at of [FEEDBACK, REVIEW]) {
-      const home = await req(h, `${at}/`, { redirect: "manual" });
-      expect(home.status).toBe(302);
-      expect(home.headers.get("location")).toBe(`${ORIGIN}/`);
-    }
-  });
-});
-
-test("the app's host answers the MCP paths from its static files, without an error", async () => {
-  // Cloudflare's static assets answer with immutable headers.
-  const ASSETS = {
-    fetch: async () => {
-      const res = new Response("not found", { status: 404 });
-      res.headers.set = () => {
-        throw new TypeError("Can't modify immutable headers.");
-      };
-      return res;
-    },
-  };
-  const h = harness({ ASSETS });
-  const r = await req(h, `${ORIGIN}/mcp`, { method: "POST" });
-  expect(r.status).toBe(404);
-  expect(r.headers.get("x-content-type-options")).toBe("nosniff");
 });

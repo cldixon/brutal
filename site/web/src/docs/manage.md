@@ -1,0 +1,95 @@
+---
+
+title: Look after it
+description: Update, deploy on push, connect GitHub or Linear, and remove an instance.
+order: 4
+---
+
+Run these in the instance's folder. `bun run brutal help` lists every command.
+
+## See how it stands
+
+`bun run status` says where it is, which version runs and who owns it. `bun run logs` follows its
+live logs.
+
+## Update
+
+```sh
+bun run update
+```
+
+This installs the latest version, deploys it, and changes `package.json` and `bun.lock` for you to
+commit. The database updates itself on the first request.
+
+## Deploy on push
+
+Push the folder to a GitHub repository, private if you'd rather not show its settings, then:
+
+```sh
+bun run ci
+```
+
+It opens Cloudflare's token page with the permissions filled in, reads the token without showing it,
+and stores it as the repository's secret with `gh`, or says how to by hand. From then on every push
+to `main` deploys.
+
+## Change the name or the domain
+
+`bun run setup --domain <host>` moves the instance to another domain and corrects Cloudflare Access.
+Its old address stops answering, so agents and connected apps need the new one. Changing the Worker's
+name makes a new, empty instance instead.
+
+## How long reports are kept
+
+Until you delete them, unless you set a retention on the project page: then reports older than that
+many days are deleted once a day.
+
+## Issues in GitHub and Linear
+
+Optional: with an app of your own registered at GitHub or Linear, a report's page gets a **Create
+issue** button. First make the key that encrypts the connections:
+
+```sh
+bun run secrets set INTEGRATIONS_KEY
+```
+
+**GitHub.** Settings → Developer settings → GitHub Apps → New GitHub App:
+
+- Callback URL: `https://brutal.example.com/api/integrations/github/callback`
+- Webhook: off
+- Repository permissions: Issues, Read and write. Nothing else
+
+Generate a client secret, install the app on the repositories you want, then set the three values.
+Each command asks for its value, or takes it from an environment variable of the same name:
+
+```sh
+bun run secrets set GITHUB_APP_CLIENT_ID
+bun run secrets set GITHUB_APP_CLIENT_SECRET
+bun run secrets set GITHUB_APP_SLUG
+```
+
+The slug is the last part of the app's address, `github.com/apps/<slug>`.
+
+**Linear.** Settings → API → OAuth applications → New, with the callback URL
+`https://brutal.example.com/api/integrations/linear/callback`:
+
+```sh
+bun run secrets set LINEAR_CLIENT_ID
+bun run secrets set LINEAR_CLIENT_SECRET
+```
+
+Then connect them on the Projects page.
+
+## Run it on your machine
+
+`bun run dev` runs the instance at `http://localhost:8787`, with its own local data and a button in
+place of sign-in. It needs no Cloudflare account.
+
+## Remove it
+
+```sh
+bun run destroy
+```
+
+It lists what it will delete, every report included, and asks you to type the Worker's name. It
+leaves anything that isn't the instance's own.
