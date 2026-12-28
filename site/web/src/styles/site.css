@@ -25,7 +25,7 @@ pre {
 .site-header {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
 }
 .site-header nav {
   display: flex;
@@ -33,9 +33,8 @@ pre {
   margin-left: auto;
 }
 .brand {
-  font-family: var(--brutal-font-display);
+  font-size: var(--brutal-text-2xl);
   text-decoration: none;
-  text-transform: uppercase;
 }
 .site-footer {
   margin-top: var(--brutal-space-6);
@@ -107,15 +106,72 @@ h2 {
 }
 
 /* Docs */
+/* One block in four cells, extruded as the wordmark is; the page you are on is solid ink. */
 .docs-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--brutal-space-2) var(--brutal-space-4);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
   margin-top: var(--brutal-space-5);
+  border: 2px solid var(--brutal-color-ink);
+  background: var(--brutal-color-ink);
+  box-shadow:
+    1px 1px 0 var(--brutal-color-ink),
+    2px 2px 0 var(--brutal-color-ink),
+    3px 3px 0 var(--brutal-color-ink),
+    4px 4px 0 var(--brutal-color-ink),
+    5px 5px 0 var(--brutal-color-ink),
+    6px 6px 0 var(--brutal-color-ink);
 }
-.docs-nav [aria-current] {
-  font-weight: 700;
+.docs-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--brutal-target);
+  padding: var(--brutal-space-2);
+  background: var(--brutal-color-paper);
+  font-family: var(--brutal-font-display);
+  font-size: var(--brutal-text-sm);
+  line-height: var(--brutal-leading-tight);
+  text-align: center;
   text-decoration: none;
+}
+.docs-nav a:hover {
+  background: var(--brutal-color-tint);
+}
+.docs-nav a[aria-current] {
+  background: var(--brutal-color-ink);
+  color: var(--brutal-color-paper);
+}
+.docs-nav a:focus-visible {
+  outline: 2px solid var(--brutal-color-ink);
+  outline-offset: -6px;
+}
+.docs-nav a[aria-current]:focus-visible {
+  outline-color: var(--brutal-color-paper);
+}
+@media (max-width: 34rem) {
+  .docs-nav {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+/* The next page, at the end of each. */
+.next {
+  display: block;
+  margin-top: var(--brutal-space-6);
+  padding: var(--brutal-space-3);
+  border: 2px solid var(--brutal-color-ink);
+  font-family: var(--brutal-font-display);
+  font-size: var(--brutal-text-lg);
+  text-decoration: none;
+}
+.next:hover {
+  background: var(--brutal-color-ink);
+  color: var(--brutal-color-paper);
+}
+.next span {
+  display: block;
+  font-family: var(--brutal-font-body);
+  font-size: var(--brutal-text-sm);
 }
 .prose :not(pre) > code {
   overflow-wrap: anywhere;

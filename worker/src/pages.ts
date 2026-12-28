@@ -2,13 +2,14 @@ import { html } from "hono/html";
 
 /**
  * The few pages the Worker renders itself (sign-in's messages, the OAuth consent), with no script
- * and the app's minimal stylesheet (app/public/consent.css), and the request checks they share.
+ * and the app's minimal stylesheet (app/src/consent.css, built to /consent.css), and the request
+ * checks they share.
  */
 
 const HEADERS: Record<string, string> = {
   // Approving a connection redirects to the app's own address, which the form's action must allow.
   "Content-Security-Policy":
-    "default-src 'none'; style-src 'self'; form-action 'self' https: http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'",
+    "default-src 'none'; style-src 'self'; font-src 'self'; form-action 'self' https: http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'",
   "Cache-Control": "no-store",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "same-origin",
@@ -33,7 +34,7 @@ export function htmlPage(
       </head>
       <body>
         <main>
-          <p class="brand">Brutal</p>
+          <p class="brand brutal-wordmark">Brutal</p>
           ${body}
         </main>
       </body>

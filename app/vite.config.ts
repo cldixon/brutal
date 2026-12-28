@@ -6,7 +6,18 @@ import { defineConfig } from "vite";
 export default defineConfig({
   plugins: [svelte()],
   // Fonts stay files: the CSP allows no data: fonts.
-  build: { outDir: "dist", emptyOutDir: true, assetsInlineLimit: 0 },
+  build: {
+    outDir: "dist",
+    emptyOutDir: true,
+    assetsInlineLimit: 0,
+    rolldownOptions: {
+      input: ["index.html", "src/consent.css"],
+      output: {
+        assetFileNames: ({ names }) =>
+          names.includes("consent.css") ? "consent.css" : "assets/[name]-[hash][extname]",
+      },
+    },
+  },
   server: {
     proxy: { "/api": "http://localhost:8787", "/v1": "http://localhost:8787" },
   },

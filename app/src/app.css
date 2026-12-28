@@ -30,11 +30,11 @@ h2 {
 nav {
   display: flex;
   gap: 1rem;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
 }
 nav .brand {
-  font-weight: 700;
+  font-size: 2.25rem;
   text-decoration: none;
 }
 .muted {

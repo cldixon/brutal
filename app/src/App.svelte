@@ -31,7 +31,7 @@ const project = $derived(match("/projects/:project", route.path));
   <!-- Signed out, the sign-in page is the whole page: its wordmark is the name. -->
   {#if me || route.path !== "/sign-in"}
   <nav>
-    <a class="brand" href="/">Brutal</a>
+    <a class="brand brutal-wordmark" href="/">Brutal</a>
     <span>
       <a href="https://thatsbrutal.fyi/docs">Docs</a>
       {#if me}
