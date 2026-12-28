@@ -31,7 +31,7 @@ bun create brutal-ai my-brutal
 
 It asks for a Worker name, a domain and your email, signs you in to Cloudflare in a browser if you
 aren't already, and ends with the address. Open it and sign in with that email: Cloudflare sends you
-a one-time PIN. Then:
+a sign-in code. Then:
 
 ```sh
 cd my-brutal

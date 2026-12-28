@@ -282,7 +282,7 @@ export async function setup(ctx: Ctx, argv: string[]): Promise<void> {
   ctx.log(
     `\n${d.name} is ${up ? "ready" : "deployed, but its address doesn't answer yet (a new domain can take a few minutes)"}.
 
-  Sign in   ${url}   as ${owner.email}; Cloudflare emails you a one-time PIN
+  Sign in   ${url}   as ${owner.email}; Cloudflare emails you a sign-in code
   Check it  bun run test
   Start     bun run projects create "My agent"`,
   );

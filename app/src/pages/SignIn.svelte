@@ -4,6 +4,9 @@ import { route } from "../router.svelte";
 const next = $derived(new URLSearchParams(route.query).get("next") || "/projects");
 </script>
 
-<h1>Sign in</h1>
-<p>This Brutal instance belongs to whoever set it up. If that's you, Cloudflare Access emails you a one-time PIN.</p>
-<p><a class="button" href={`/sign-in/access?next=${encodeURIComponent(next)}`}>Sign in as the owner</a></p>
+<div class="hello">
+  <h1>Hello, this is a personal <span class="brutal-wordmark">Brutal</span> instance.</h1>
+  <p>If it's yours, enter your email to receive the sign-in code.</p>
+  <p><a class="button" href={`/sign-in/access?next=${encodeURIComponent(next)}`}>Enter your email</a></p>
+  <p>Otherwise, visit the <a class="docs" href="https://thatsbrutal.fyi/docs"><strong>Brutal</strong> docs</a> to learn more.</p>
+</div>

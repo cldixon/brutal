@@ -26,7 +26,7 @@ nothing for a hosted service (sign-up, waitlist, billing, an operator's portal).
   `Accept: text/markdown`); `/llms.txt` lists them. **`install.md` is the agent path**: change it in
   the same change as the command it describes. Static, no script. Its look is `@brutal-ai/design`
   (`packages/design`): the design tokens (`tokens.ts` and `tokens.css`, kept equal by a test),
-  Archivo Black self-hosted and `.brutal-wordmark`. The app and the consent page don't use it yet.
+  Archivo Black self-hosted and `.brutal-wordmark`. In the app only the sign-in page uses it yet.
 
 `cldixon/cldixon-brutal` is the owner's own instance (brutal.cldixon.dev). Until it is retired, the
 old hosted app (Workers `brutal`, `brutal-site`, `brutal-admin`, D1 `brutal-accounts`) still runs on
@@ -105,7 +105,7 @@ Durable Object RPC can't carry objects without a prototype (Hono's `c.req.query(
 ## Web app
 
 `app/`: Svelte 5 with runes, Vite, no SvelteKit; a tiny router (`router.svelte.ts`). Minimal on
-purpose: black on white, system fonts, plain links, no design system yet. Pages: sign-in, projects, a project (reports with filters, keys, how to connect), a report (triage, recorded tool
+purpose: black on white, system fonts, plain links; only the sign-in page has `@brutal-ai/design`'s look yet. Pages: sign-in, projects, a project (reports with filters, keys, how to connect), a report (triage, recorded tool
 calls, context). CSP `script-src 'self'; style-src 'self'` (`app/public/_headers`). Biome lints only
 `<script>` blocks of `.svelte` files, so its unused-variable and import rules are off there;
 `svelte-check` covers them. Import the schema's lists from `@brutal-ai/schema/constants` in the

@@ -5,7 +5,8 @@ import { defineConfig } from "vite";
 // the root, port 8787) answers the API.
 export default defineConfig({
   plugins: [svelte()],
-  build: { outDir: "dist", emptyOutDir: true },
+  // Fonts stay files: the CSP allows no data: fonts.
+  build: { outDir: "dist", emptyOutDir: true, assetsInlineLimit: 0 },
   server: {
     proxy: { "/api": "http://localhost:8787", "/v1": "http://localhost:8787" },
   },

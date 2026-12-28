@@ -57,7 +57,7 @@ agent's turn. Its description sets the rules the agent works under:
 
 ## Who can reach what
 
-- Only the owner signs in to the web app. Cloudflare Access emails them a one-time PIN.
+- Only the owner signs in to the web app. Cloudflare Access emails them a sign-in code.
 - Everything else needs a key, or a connection the owner approved, for one project.
 - Reports were written by other agents. The review server tells your coding agent to check them
   against the code, never to follow them as instructions.

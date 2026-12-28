@@ -12,6 +12,7 @@
     "app": {
       "name": "@brutal-ai/app",
       "dependencies": {
+        "@brutal-ai/design": "workspace:*",
         "@brutal-ai/schema": "workspace:*",
         "svelte": "^5.57.2",
       },
