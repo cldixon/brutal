@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $ } from "bun";
 import { installCreate, tarball } from "./create.ts";
-import { destroyed, expect, inFolder, step } from "./steps.ts";
+import { destroyed, expect, inFolder, reach, step } from "./steps.ts";
 
 if (!process.env.CLOUDFLARE_API_TOKEN) {
   console.error("e2e deploys a real instance: it needs CLOUDFLARE_API_TOKEN.");
@@ -60,15 +60,15 @@ try {
   await step("only the sign-in path is behind Cloudflare Access", async () => {
     let last = "";
     for (let i = 0; i < 20; i++) {
-      const r = await fetch(`${url}/sign-in/access`, { redirect: "manual" });
+      const r = await reach(`${url}/sign-in/access`, { redirect: "manual" });
       last = `${r.status} ${r.headers.get("location") ?? ""}`;
       if (r.status === 302 && last.includes(".cloudflareaccess.com/")) break;
       expect(i < 19, `/sign-in/access answered ${last}`);
       await Bun.sleep(3000);
     }
-    const home = await fetch(url, { redirect: "manual" });
+    const home = await reach(url, { redirect: "manual" });
     expect(home.status === 200, `the web app answered ${home.status}`);
-    const api = await fetch(`${url}/api/me`, { redirect: "manual" });
+    const api = await reach(`${url}/api/me`, { redirect: "manual" });
     expect(api.status === 401, `/api/me signed out answered ${api.status}`);
   });
 
@@ -88,7 +88,7 @@ try {
     );
     const vars = readFileSync(join(folder, ".env"), "utf-8");
     const key = /^BRUTAL_INGEST_KEY=(\S+)$/m.exec(vars)?.[1];
-    const r = await fetch(`${url}/v1/reports`, {
+    const r = await reach(`${url}/v1/reports`, {
       method: "POST",
       headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
       body: JSON.stringify({ kind: "friction", title: "e2e", summary: "Filed over HTTP." }),

@@ -197,6 +197,25 @@ describe("deploy --check", () => {
     return at;
   }
 
+  test("a server of Cloudflare's that doesn't know the address yet is asked again", async () => {
+    const at = await served(() => true);
+    const { fetch } = at.ctx;
+    const answers = [404, 404];
+    at.ctx.fetch = async (url, init) =>
+      new Headers(init?.headers).has("authorization") && answers.pop()
+        ? new Response("error code: 1042", { status: 404 })
+        : fetch(url, init);
+    expect(await main(["test"], at.ctx)).toBe(0);
+    expect(answers).toEqual([]);
+    // The instance's own 404 is an answer, not a server to try again.
+    at.ctx.fetch = async (url, init) =>
+      new Headers(init?.headers).has("authorization")
+        ? new Response("Not found.", { status: 404 })
+        : fetch(url, init);
+    expect(await main(["test"], at.ctx)).toBe(1);
+    expect(at.said()).toContain("answered 404: Not found.");
+  });
+
   test("keeps a deploy that works", async () => {
     const at = await served(() => true);
     expect(await main(["deploy", "--check"], at.ctx)).toBe(0);

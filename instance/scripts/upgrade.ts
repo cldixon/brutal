@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $ } from "bun";
 import { tarball } from "./create.ts";
-import { destroyed, expect, inFolder, step } from "./steps.ts";
+import { destroyed, expect, inFolder, reach, step } from "./steps.ts";
 
 if (!process.env.CLOUDFLARE_API_TOKEN) {
   console.error("upgrade deploys a real instance: it needs CLOUDFLARE_API_TOKEN.");
@@ -60,7 +60,7 @@ try {
     await brutal("keys", "create", ...args);
     const vars = readFileSync(join(folder, ".env"), "utf-8");
     const key = /^BRUTAL_\w*KEY=(\S+)$/m.exec(vars)?.[1];
-    const r = await fetch(`${url}/v1/reports`, {
+    const r = await reach(`${url}/v1/reports`, {
       method: "POST",
       headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
       body: JSON.stringify({ kind: "friction", title: "kept", summary: "From before." }),
@@ -69,7 +69,7 @@ try {
     return key;
   });
   const stillThere = async () => {
-    const r = await fetch(`${url}/v1/reports`, { headers: { authorization: `Bearer ${key}` } });
+    const r = await reach(`${url}/v1/reports`, { headers: { authorization: `Bearer ${key}` } });
     const text = await r.text();
     expect(r.status === 200 && text.includes('"kept"'), `reports answered ${r.status} ${text}`);
   };

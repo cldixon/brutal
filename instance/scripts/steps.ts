@@ -44,3 +44,13 @@ export async function destroyed(brutal: Brutal, worker: string): Promise<boolean
     return false;
   }
 }
+
+/** fetch, again while one of Cloudflare's servers doesn't know the new address yet (data.ts). */
+export async function reach(url: string, init: RequestInit = {}): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    const r = await fetch(url, init);
+    const unknown = r.status === 404 && (await r.clone().text()).includes("error code: 1042");
+    if (!unknown || attempt === 5) return r;
+    await Bun.sleep(2000);
+  }
+}
