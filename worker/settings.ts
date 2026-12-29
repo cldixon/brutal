@@ -25,6 +25,13 @@ export interface BrutalFile {
 }
 
 export const CONFIG_FILE = "brutal.config.json";
+
+/**
+ * The response header with the id of the Worker version that answered, which `brutal deploy --check`
+ * needs: for a while after a deploy some of Cloudflare's servers still run the version before.
+ */
+export const VERSION_HEADER = "Brutal-Version";
+
 export const COMPATIBILITY_DATE = "2026-10-01";
 
 /** Settings checked, with every resource named: what the config and the CLI work from. */

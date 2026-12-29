@@ -55,6 +55,8 @@ export interface Bindings extends LimiterBindings {
   ACCESS_AUD?: string;
   /** The owner's GitHub repository (`owner/name`), or "" (src/updates.ts). */
   GITHUB_REPO?: string;
+  /** This version of the Worker, as Cloudflare names it (worker.ts). */
+  VERSION?: { id: string };
   /** Local dev: sign in without Access, on loopback hosts only. */
   DEV_SIGNIN?: string;
   /** OAuth clients and grants (worker.ts, oauth.ts). */
