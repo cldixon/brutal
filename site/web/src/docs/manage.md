@@ -22,6 +22,10 @@ bun run update
 This installs the latest version, deploys it, and changes `package.json` and `bun.lock` for you to
 commit. The database updates itself on the first request.
 
+If the folder is on GitHub and [deploys on push](#deploy-on-push), GitHub does this for you: when a
+new Brutal comes out, Dependabot opens a pull request that updates to it, and merging it deploys it.
+`.github/dependabot.yml` sets that up. Delete it to update only by hand.
+
 ## Deploy on push
 
 Push the folder to a GitHub repository, private if you'd rather not show its settings, then:
@@ -33,6 +37,10 @@ bun run ci
 It opens Cloudflare's token page with the permissions filled in, reads the token without showing it,
 and stores it as the repository's secret with `gh`, or says how to by hand. From then on every push
 to `main` deploys.
+
+Each of those deploys is then tested, by filing, reading and deleting a report. If that fails, the
+version that ran before is put back and the run on GitHub fails, so you hear about it. Only the code
+goes back, not the database. `bun run deploy --check` does the same by hand.
 
 ## Change the name or the domain
 

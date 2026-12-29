@@ -114,6 +114,35 @@ export function installedVersion(ctx: Ctx): string | null {
   return pkg?.name === "@brutal-ai/server" ? (pkg.version ?? null) : null;
 }
 
+/** Adds exact versions to the owner's folder. */
+export async function bunAdd(ctx: Ctx, specs: string[]): Promise<void> {
+  if ((await ctx.run(["bun", "add", "--exact", ...specs])).code !== 0) {
+    throw new CliError(`bun add ${specs.join(" ")} failed.`);
+  }
+}
+
+/**
+ * Installs the cf and wrangler that the installed @brutal-ai/server was tested with (its peer
+ * dependencies) where the folder pins or holds others, as it does once Dependabot has updated only
+ * @brutal-ai/server. cf runs the wrangler at the top of the owner's own node_modules, so the
+ * package can't bring its own. Resolves to whether anything changed.
+ */
+export async function matchTools(ctx: Ctx): Promise<boolean> {
+  const peers = packageJson(ctx, ctx.pkgDir)?.peerDependencies ?? {};
+  const own = packageJson(ctx, ctx.dir)?.dependencies ?? {};
+  const wrong = Object.entries(peers).filter(
+    ([name, version]) =>
+      own[name] !== version ||
+      packageJson(ctx, join(ctx.dir, "node_modules", name))?.version !== version,
+  );
+  if (!wrong.length) return false;
+  await bunAdd(
+    ctx,
+    wrong.map(([name, version]) => `${name}@${version}`),
+  );
+  return true;
+}
+
 /** The instance's accounts database, or null when it has none yet. */
 export async function accountsDb(ctx: Ctx, d: Deployment): Promise<D1Database | null> {
   const id = await d1Id(d.d1, ctx.cf);

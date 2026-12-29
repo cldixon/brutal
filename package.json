@@ -23,7 +23,8 @@
     "build": "bun run --cwd app build && bun run --cwd site build",
     "pack": "bun scripts/pack.ts",
     "smoke": "bun run --cwd instance smoke",
-    "e2e": "bun run --cwd instance e2e"
+    "e2e": "bun run --cwd instance e2e",
+    "upgrade": "bun run --cwd instance upgrade"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.3.0",

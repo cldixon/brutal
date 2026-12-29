@@ -13,6 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $ } from "bun";
 import { installCreate, tarball } from "./create.ts";
+import { destroyed, expect, inFolder, step } from "./steps.ts";
 
 if (!process.env.CLOUDFLARE_API_TOKEN) {
   console.error("e2e deploys a real instance: it needs CLOUDFLARE_API_TOKEN.");
@@ -25,30 +26,7 @@ const email = "e2e@example.com";
 const tmp = mkdtempSync(join(tmpdir(), "brutal-e2e-"));
 const folder = join(tmp, worker);
 const env = { ...process.env, CF_SEND_TELEMETRY: "false", CI: "true" };
-
-async function step<T>(what: string, run: () => Promise<T>): Promise<T> {
-  const at = Date.now();
-  const took = () => `${Math.round((Date.now() - at) / 1000)} s`;
-  try {
-    const result = await run();
-    console.log(`PASS ${what} (${took()})`);
-    return result;
-  } catch (e) {
-    console.log(`FAIL ${what} (${took()})`);
-    throw e;
-  }
-}
-
-function expect(ok: unknown, what: string): asserts ok {
-  if (!ok) throw new Error(what);
-}
-
-/** `bun run <command>` in the instance's folder; throws with its output unless it exits 0. */
-async function brutal(...args: string[]): Promise<string> {
-  const r = await $`bun run --silent ${args} < /dev/null`.cwd(folder).env(env).nothrow().quiet();
-  if (r.exitCode !== 0) throw new Error(`${args.join(" ")} failed:\n${r.stdout}${r.stderr}`);
-  return r.stdout.toString();
-}
+const brutal = inFolder(folder, env);
 
 let made = false;
 let failed = false;
@@ -128,17 +106,7 @@ try {
   if (keep) {
     console.log(`Kept ${worker} and ${folder}: \`bun run destroy\` there deletes the instance.`);
   } else {
-    if (made) {
-      await step("destroy deletes all of it", async () => {
-        // Twice: a second run finds what a first left.
-        await brutal("destroy", "--yes", worker).catch(() => brutal("destroy", "--yes", worker));
-        const left = await brutal("destroy", "--dry-run");
-        expect(left.includes(`Nothing of ${worker} is left`), left);
-      }).catch((e) => {
-        failed = true;
-        console.error(`${worker} may not be fully deleted; look by hand:\n${(e as Error).message}`);
-      });
-    }
+    if (made && !(await destroyed(brutal, worker))) failed = true;
     rmSync(tmp, { recursive: true, force: true });
   }
 }

@@ -20,14 +20,17 @@ import {
 } from "./access-app.ts";
 import { cfReason, findOrCreateD1 } from "./cf.ts";
 import { PROPAGATION_DELAYS_MS, workerNotYetVisible } from "./cf-retry.ts";
+import { checked } from "./checked.ts";
 import {
   accountsDb,
   CliError,
   type Ctx,
   deployment,
   firstLine,
+  inCi,
   installedVersion,
   instanceUrl,
+  matchTools,
   parseArgs,
 } from "./context.ts";
 import { remoteD1 } from "./d1.ts";
@@ -304,11 +307,11 @@ function ownerEmail(ctx: Ctx, given: string | undefined, login: string | null): 
 }
 
 /**
- * Whether the instance answers, waiting up to about two minutes for a new address. For its first
+ * Whether the instance answers, waiting up to `ms`: by default two minutes, for a new address. For its first
  * seconds one is live in some of Cloudflare's servers and a 404 in others, so it counts as
  * answering after several good answers in a row, from each MCP server as well.
  */
-export async function answers(ctx: Ctx, url: string): Promise<boolean> {
+export async function answers(ctx: Ctx, url: string, ms = 120_000): Promise<boolean> {
   // A new connection each time, to reach other servers.
   const headers = { connection: "close" };
   const status = (path: string, method: string) =>
@@ -322,7 +325,7 @@ export async function answers(ctx: Ctx, url: string): Promise<boolean> {
     (await status("/review/mcp", "POST")) === 401;
   let inRow = 0;
   let waiting = false;
-  for (const until = Date.now() + 120_000; Date.now() < until; ) {
+  for (const until = Date.now() + ms; Date.now() < until; ) {
     inRow = (await good()) ? inRow + 1 : 0;
     if (inRow === STEADY) return true;
     if (!inRow && !waiting) ctx.log(`Waiting for ${url} to answer`);
@@ -388,6 +391,9 @@ export const versionTag = (version: string) => `v${version}`;
  * it and then fail to attach its domain because the Worker isn't visible yet; that is retried.
  */
 async function cfDeploy(ctx: Ctx, args: string[], quiet: boolean) {
+  if ((await matchTools(ctx)) && !inCi(ctx.env)) {
+    ctx.log("Installed the cf and wrangler this version needs: commit package.json and bun.lock.");
+  }
   const version = installedVersion(ctx);
   const cmd = ["bunx", "cf", "deploy", ...args, ...(version ? ["--tag", versionTag(version)] : [])];
   for (let attempt = 0; ; attempt++) {
@@ -410,13 +416,15 @@ async function quietDeploy(ctx: Ctx): Promise<void> {
 
 /**
  * Deploys what is installed. The Worker migrates its own database, and sign-in is checked by the
- * Worker, so a deploy needs no Access permission: what a CI token may do stays small.
+ * Worker, so a deploy needs no Access permission: what a CI token may do stays small. With
+ * --check it is tested after, and undone if it doesn't work.
  */
 export async function deploy(ctx: Ctx, argv: string[]): Promise<number> {
-  const { on } = parseArgs(argv, [], ["dry-run"]);
+  const { on } = parseArgs(argv, [], ["dry-run", "check"]);
   const d = deployment(ctx);
   const dryRun = on.has("dry-run");
-  const { code } = await cfDeploy(ctx, dryRun ? ["--dry-run"] : [], false);
+  const run = async () => (await cfDeploy(ctx, dryRun ? ["--dry-run"] : [], false)).code;
+  const code = on.has("check") && !dryRun ? await checked(ctx, d, run) : await run();
   if (code === 0 && !dryRun && !d.access) {
     ctx.log("Nobody can sign in yet: run `bun run setup`, which sets up Cloudflare Access.");
   }

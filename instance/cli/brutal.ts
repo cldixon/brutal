@@ -79,7 +79,8 @@ const ctx: Ctx = {
     const account = token ? await accountId() : null;
     return token && account ? cloudflareApi(account, token) : null;
   },
-  fetch: (input, init) => fetch(input, init),
+  // A Worker that never answers must not hold up a command, least of all `deploy --check`.
+  fetch: (input, init) => fetch(input, { signal: AbortSignal.timeout(30_000), ...init }),
   sleep: (ms) => Bun.sleep(ms),
   async open(url) {
     if (!process.stdout.isTTY || process.env.CI) return;

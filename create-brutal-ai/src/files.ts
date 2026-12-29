@@ -1,12 +1,5 @@
 /** The files of an owner's instance folder, `brutal.config.json` aside. */
 
-export interface Versions {
-  /** `@brutal-ai/server`'s version, or a spec to install it from (a path to a tarball). */
-  server: string;
-  cf: string;
-  wrangler: string;
-}
-
 const COMMANDS = [
   "setup",
   "test",
@@ -22,6 +15,13 @@ const COMMANDS = [
   "dev",
   "destroy",
 ];
+
+export interface Versions {
+  /** `@brutal-ai/server`'s version, or a spec to install it from (a path to a tarball). */
+  server: string;
+  cf: string;
+  wrangler: string;
+}
 
 export function files(name: string, versions: Versions): Record<string, string> {
   return {
@@ -51,17 +51,37 @@ export default defineBrutal({ dir: import.meta.dirname });
     "wrangler.config.ts": `export { default } from "@brutal-ai/server/wrangler";\n`,
     ".gitignore": "node_modules/\n.cloudflare/\n.wrangler/\n.dev.vars\n.env\n",
     ".github/workflows/deploy.yml": WORKFLOW,
+    ".github/dependabot.yml": DEPENDABOT,
     "README.md": readme(name),
     "AGENTS.md": AGENTS,
   };
 }
+
+/** A pull request for each new Brutal, with no wait: merging it deploys, tested (WORKFLOW). */
+const DEPENDABOT = `# When a new Brutal is released, GitHub opens a pull request here that updates to it. Merging it
+# deploys it. Delete this file to update only by hand, with \`bun run update\`.
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: daily
+    # cf and wrangler follow by themselves: \`brutal deploy\` installs the ones a release needs.
+    allow:
+      - dependency-name: "@brutal-ai/server"
+    # Dependabot waits three days after a release unless told otherwise.
+    cooldown:
+      default-days: 3
+      exclude: ["@brutal-ai/server"]
+`;
 
 /** Deploys on push to main. The token reaches only the deploy step; actions are pinned. */
 const WORKFLOW = `name: Deploy
 
 # Deploys this Brutal instance on every push to main, once the repository has the secrets
 # CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (\`bun run ci\` makes the token and sets both).
-# Without them it skips with a notice.
+# Without them it skips with a notice. After each deploy it files, reads and deletes a test report;
+# if that fails, it puts back the version that ran before, and this run fails.
 on:
   push:
     branches: [main]
@@ -98,7 +118,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: bun run deploy
+        run: bun run deploy --check
 `;
 
 /** What a coding agent opening the folder needs, and nothing the docs already say. */
