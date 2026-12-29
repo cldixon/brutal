@@ -108,7 +108,7 @@ $effect(() => {
           <p>Streamable HTTP. A client that supports OAuth needs only the URL.</p>
           <Copy text={JSON.stringify({ mcpServers: { brutal: { type: "http", url: `${origin}/feedback/mcp`, headers: { Authorization: `Bearer ${ingest}` } } } }, null, 2)} />
         {:else if way === "sdk"}
-          <p>Also attaches the agent's recent tool calls to each report. <a class="underline underline-offset-4" href="https://thatsbrutal.fyi/docs/connect" rel="noopener noreferrer" target="_blank">SDK docs</a></p>
+          <p>Also attaches the agent's recent tool calls to each report. <a class="underline underline-offset-4" href="https://thatsbrutal.fyi/docs/connect" rel="noopener noreferrer" target="_blank">SDK docs</a>. Publishing an MCP server? <a class="underline underline-offset-4" href="https://thatsbrutal.fyi/docs/mcp-servers" rel="noopener noreferrer" target="_blank">Build feedback into it</a>.</p>
           <Copy text="bun add @brutal-ai/sdk" />
           <Copy text={`import { createBrutal } from "@brutal-ai/sdk";\n\nconst brutal = createBrutal({\n  endpoint: "${origin}",\n  ingestKey: process.env.BRUTAL_INGEST_KEY,\n});`} />
           <Copy text={`BRUTAL_INGEST_KEY=${ingest}`} />

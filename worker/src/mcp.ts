@@ -7,6 +7,7 @@ import {
   TOOL_DESCRIPTION,
   TOOL_NAME,
   TOOL_NOT_RECORDED,
+  TOOL_VERSION,
   toolAck,
 } from "@brutal-ai/schema";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -51,7 +52,10 @@ function buildServer(
         try {
           // Over a limit: nothing stored, and the honest answer, which also says not to retry.
           if (await overLimit()) return { content: [{ type: "text", text: TOOL_NOT_RECORDED }] };
-          const report = await reports.insert({ ...input, context: { sdk: "mcp" } }, key.id);
+          const report = await reports.insert(
+            { ...input, context: { sdk: "mcp", tool_version: TOOL_VERSION } },
+            key.id,
+          );
           return { content: [{ type: "text", text: toolAck(report.id) }] };
         } catch (error) {
           console.error("report_feedback failed", error);
@@ -91,8 +95,10 @@ function buildServer(
     },
     async (filter) => {
       const page = await reports.list(filter);
-      // The list leaves out details and context; get_report has them.
-      const rows = page.reports.map(({ details: _d, context: _c, ...r }) => r);
+      // The list leaves out the long fields and context; get_report has them.
+      const rows = page.reports.map(
+        ({ details: _d, tool_input: _i, tool_output: _o, context: _c, ...r }) => r,
+      );
       return json({ reports: rows, next: page.next });
     },
   );
@@ -101,8 +107,8 @@ function buildServer(
     "get_report",
     {
       description:
-        "One report in full: the agent's details and the context its integration attached " +
-        "(conversation, app version, branch, recent tool calls).",
+        "One report in full: the agent's details, the input and output it quoted, and the context " +
+        "its integration attached (app version, client, recent tool calls, its own metadata).",
       inputSchema: { id: z.string() },
     },
     async ({ id }) => {
@@ -138,28 +144,30 @@ function buildServer(
     "delete_report",
     {
       description:
-        "Delete reports permanently: one by `id`, or every report of one conversation by " +
-        "`conversation_id` (for a user's deletion request). Pass exactly one. There is no undo: " +
+        "Delete reports permanently: one by `id`, or, for a user's deletion request, every report " +
+        "of one `conversation_id` or `user_id`. Pass exactly one. There is no undo: " +
         "delete only when the developer asks.",
       inputSchema: {
         id: z.string().min(1).optional(),
         conversation_id: z.string().min(1).optional(),
+        user_id: z.string().min(1).optional(),
       },
     },
-    async ({ id, conversation_id }) => {
-      if (!id === !conversation_id) {
+    async ({ id, conversation_id, user_id }) => {
+      if ([id, conversation_id, user_id].filter(Boolean).length !== 1) {
         return {
           isError: true,
-          content: [{ type: "text", text: "Pass exactly one of id and conversation_id." }],
+          content: [{ type: "text", text: "Pass exactly one of id, conversation_id and user_id." }],
         };
       }
-      if (id) {
-        if (!(await reports.delete(id))) {
-          return { isError: true, content: [{ type: "text", text: `No report ${id}.` }] };
-        }
-        return json({ deleted: 1 });
+      if (user_id) return json({ deleted: await reports.deleteUser(user_id) });
+      if (conversation_id) {
+        return json({ deleted: await reports.deleteConversation(conversation_id) });
       }
-      return json({ deleted: await reports.deleteConversation(conversation_id ?? "") });
+      if (!(await reports.delete(id ?? ""))) {
+        return { isError: true, content: [{ type: "text", text: `No report ${id}.` }] };
+      }
+      return json({ deleted: 1 });
     },
   );
 

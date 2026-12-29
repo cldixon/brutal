@@ -82,6 +82,12 @@ export function issueContent(report: Report, reportUrl: string): IssueContent {
   out.push(facts.join(" · "), "");
 
   if (report.user_impact) out.push("### User impact", "", line(clip(report.user_impact, 1000)), "");
+  if (report.tool_input) {
+    out.push("### Tool input", "", fenced(clip(report.tool_input, 2000)), "");
+  }
+  if (report.tool_output) {
+    out.push("### Tool output", "", fenced(clip(report.tool_output, 2000)), "");
+  }
   if (report.details) out.push("### Details", "", fenced(clip(report.details, 4000)), "");
 
   const ctx = report.context ?? {};
@@ -90,6 +96,7 @@ export function issueContent(report: Report, reportUrl: string): IssueContent {
     ["Branch", ctx.branch],
     ["Environment", ctx.environment],
     ["Agent", ctx.agent_name],
+    ["Client", ctx.client_name && [ctx.client_name, ctx.client_version].filter(Boolean).join(" ")],
     ["Model", ctx.model],
     ["SDK", ctx.sdk && (ctx.sdk_version ? `${ctx.sdk} ${ctx.sdk_version}` : ctx.sdk)],
   ];

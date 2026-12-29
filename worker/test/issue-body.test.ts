@@ -24,6 +24,7 @@ describe("issue body", () => {
         tool_name: "search_parts",
         impact: "blocked",
         user_impact: "The user retyped the year.",
+        tool_output: "error: ```bad year```",
         details: "Tried 2024-25; expected results.",
         context: {
           app_version: "1.2.3",
