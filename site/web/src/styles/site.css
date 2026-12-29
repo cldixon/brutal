@@ -273,18 +273,18 @@ h2 {
 }
 /* The next page, at the end of each. */
 .docs .next {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--brutal-space-4);
   margin-top: var(--brutal-space-6);
-  padding: var(--brutal-space-3);
-  border: var(--brutal-rule-hair) solid var(--border);
-  border-radius: var(--radius);
+  margin-bottom: var(--brutal-space-4);
+  padding: var(--brutal-space-3) var(--brutal-space-4) var(--brutal-space-3) var(--brutal-space-3);
   font-weight: 600;
+  line-height: 1.4;
   text-decoration: none;
 }
-.next:hover {
-  background: var(--muted);
-}
-.next span {
+.next-label {
   display: block;
   color: var(--muted-foreground);
   font-size: var(--brutal-text-sm);

@@ -1,0 +1,33 @@
+/*
+ * The wordmark's shape for a box: a paper face with square corners, outlined in ink, and a solid ink
+ * extrusion down and to the right, as deep as `.brutal-fist`'s. A link pressed goes down into it.
+ */
+.brutal-block {
+  border: 2px solid var(--brutal-color-ink);
+  background: var(--brutal-color-paper);
+  color: var(--brutal-color-ink);
+  box-shadow:
+    0.5px 0.5px 0 var(--brutal-color-ink),
+    1px 1px 0 var(--brutal-color-ink),
+    1.5px 1.5px 0 var(--brutal-color-ink),
+    2px 2px 0 var(--brutal-color-ink),
+    2.5px 2.5px 0 var(--brutal-color-ink),
+    3px 3px 0 var(--brutal-color-ink),
+    3.5px 3.5px 0 var(--brutal-color-ink),
+    4px 4px 0 var(--brutal-color-ink),
+    4.5px 4.5px 0 var(--brutal-color-ink),
+    5px 5px 0 var(--brutal-color-ink),
+    5.5px 5.5px 0 var(--brutal-color-ink),
+    6px 6px 0 var(--brutal-color-ink);
+  /* Room for the extrusion, so it isn't run into. */
+  margin-right: 6px;
+  margin-bottom: 6px;
+}
+a.brutal-block:active {
+  translate: 6px 6px;
+  box-shadow: none;
+}
+a.brutal-block:focus-visible {
+  outline: 2px solid var(--brutal-color-ink);
+  outline-offset: 9px;
+}
