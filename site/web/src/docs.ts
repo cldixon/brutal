@@ -11,16 +11,14 @@ interface Frontmatter {
 
 /**
  * The left panel: what a reader needs, in the order they need it. First what Brutal is and getting
- * one; then a first report, by where the agent is; then acting on reports; then looking after the
- * instance; last, what is looked up. Every page is in it once, and "Next" follows it.
+ * one; then reports coming in, by where the agent is; then living with an instance. Few sections, and
+ * only pages, so it's taken in at a glance. Every page is in it once, and "Next" follows it.
  */
 const SECTIONS = [
   { title: "Get started", pages: ["index", "deploy"] },
-  { title: "Collect reports", pages: ["connect", "mcp-servers", "sdk"] },
+  { title: "Collect reports", pages: ["connect", "mcp-servers", "sdk", "api"] },
   // Using an instance day to day (issue #44) goes first here, once it's written.
-  { title: "Act on reports", pages: ["triage"] },
-  { title: "Run your instance", pages: ["manage", "integrations"] },
-  { title: "Reference", pages: ["api"] },
+  { title: "Use your instance", pages: ["triage", "integrations", "manage"] },
 ];
 
 const rendered = import.meta.glob<MarkdownInstance<Frontmatter>>("./docs/*.md", { eager: true });
@@ -54,8 +52,6 @@ function load(slug: string) {
     title,
     label,
     description,
-    /** Its main headings, listed under it in the panel while it's open. */
-    headings: page.getHeadings().filter((h) => h.depth === 2),
     /** Every address within it: its headings, and the `<a id>`s that keep moved ones working. */
     anchors: [
       ...page.getHeadings().map((h) => h.slug),
