@@ -6,7 +6,7 @@ export const GET = () =>
 
 > Feedback for agents, self-hosted on Cloudflare. An agent calls one tool, report_feedback, when a tool it uses fails, rejects a valid input, returns something wrong, is slow or is missing something. The people who build the tool, and their coding agents, read and triage the reports over a second MCP server.
 
-If you were asked to set Brutal up, read ${ORIGIN}/docs/install.md and follow "For a coding agent". It says what to ask the person first, each command with its flags, how to prove it works, and what only a person can do. The one command is \`bun create brutal-ai\` (not create-brutal, which is an unrelated package).
+If you were asked to set Brutal up, read ${ORIGIN}/docs/deploy.md and follow "For a coding agent". It says what to ask the person first, each command with its flags, how to prove it works, and what only a person can do. The one command is \`bun create brutal-ai\` (not create-brutal, which is an unrelated package).
 
 ## Docs
 

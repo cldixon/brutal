@@ -15,5 +15,5 @@ runs setup: it checks your Cloudflare account and lists anything missing, create
 makes you the owner, puts Cloudflare Access in front of sign-in, deploys, and prints the address.
 `bun run brutal help` in the folder lists every command.
 
-The full guide is at [thatsbrutal.fyi/docs/install](https://thatsbrutal.fyi/docs/install); for a
-coding agent, [thatsbrutal.fyi/docs/install.md](https://thatsbrutal.fyi/docs/install.md).
+The full guide is at [thatsbrutal.fyi/docs/deploy](https://thatsbrutal.fyi/docs/deploy); for a
+coding agent, [thatsbrutal.fyi/docs/deploy.md](https://thatsbrutal.fyi/docs/deploy.md).

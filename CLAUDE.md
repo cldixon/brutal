@@ -22,16 +22,16 @@ nothing for a hosted service (sign-up, waitlist, billing, an operator's portal).
   setup. (`create-brutal` on npm is an unrelated project.)
 - **`brutal-site`** (`site/`, its Astro project in `site/web/`, kept apart because cf switches to
   a framework build when it finds Astro in a folder): thatsbrutal.fyi, the landing page and docs.
-  Docs are markdown in `site/web/src/docs/`, shown as pages and served raw (`/docs/install.md`, or
-  `Accept: text/markdown`); `/llms.txt` lists them. **`install.md` is the agent path**: change it in
+  Docs are markdown in `site/web/src/docs/`, shown as pages and served raw (`/docs/deploy.md`, or
+  `Accept: text/markdown`); `/llms.txt` lists them. **`deploy.md` is the agent path**: change it in
   the same change as the command it describes. Static, no script. Its look is `@brutal-ai/design`
   (`packages/design`): the design tokens (`tokens.ts` and `tokens.css`, kept equal by a test),
-  Archivo Black self-hosted and `.brutal-wordmark`. The instance's pages use the wordmark
+  Archivo Black self-hosted, `.brutal-wordmark` and the icons (`icons/`, the wordmark's B; both
+  builds copy them to the root). The instance's pages use the wordmark
   in their header, and the sign-in page the whole look.
 
 `cldixon/cldixon-brutal` is the owner's own instance (brutal.cldixon.dev). The old hosted
-app (Workers `brutal` and `brutal-admin`, D1 `brutal-accounts`; code at commit `9b98a11`) is off
-thatsbrutal.fyi but not deleted yet. Deleting any of it needs the owner's word.
+app (code at commit `9b98a11`) was deleted in December 2026.
 
 How an instance works:
 
@@ -141,9 +141,11 @@ app, so zod stays out of the bundle.
 
 ## Deployment and releases
 
-- Nothing deploys on a push to `main`. CI (`.github/workflows/ci.yml`) runs the checks, the smoke
-  test, and on this repo's own PRs the e2e (repo secret `CLOUDFLARE_API_TOKEN`). `site.yml`, run by
-  hand, deploys thatsbrutal.fyi. Do not create or delete Cloudflare resources without asking, the
+- No instance deploys on a push to `main`. CI (`.github/workflows/ci.yml`) runs the checks, the smoke
+  test, and on this repo's own PRs the e2e (repo secret `CLOUDFLARE_API_TOKEN`). `site.yml`
+  is the exception: a merge that changes the site deploys thatsbrutal.fyi, and a pull request that
+  does gets its own copy on workers.dev (a Worker Preview of `brutal-site`), linked in a comment and
+  deleted when it closes. Do not create or delete Cloudflare resources without asking, the
   e2e's own instances aside.
 - `@brutal-ai/schema`, `@brutal-ai/sdk`, `@brutal-ai/server` and `create-brutal-ai` are released
   together at `worker/package.json`'s version: bump it in a PR, and `release.yml` publishes what's

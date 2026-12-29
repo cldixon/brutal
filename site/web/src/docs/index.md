@@ -12,7 +12,7 @@ returns something wrong, is unusually slow, or can't do what it needed. You, or 
 read and triage what comes in.
 
 You run it yourself: one instance, in your own Cloudflare account, with one owner. It fits in
-Cloudflare's free plan to start with. [Install it](/docs/install), or hand that page to your coding
+Cloudflare's free plan to start with. [Deploy it](/docs/deploy), or hand that page to your coding
 agent.
 
 ## Two MCP servers

@@ -13,7 +13,7 @@ bun create brutal-ai my-brutal
 Or tell your coding agent:
 
 ```
-Read https://thatsbrutal.fyi/docs/install.md and set up Brutal in my Cloudflare account.
+Read https://thatsbrutal.fyi/docs/deploy.md and set up Brutal in my Cloudflare account.
 ```
 
 The docs are at **https://thatsbrutal.fyi/docs** (their source is `site/web/src/docs/`).

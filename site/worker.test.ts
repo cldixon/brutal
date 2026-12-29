@@ -15,15 +15,28 @@ const get = (path: string, accept = "text/html") =>
 
 test("a docs page is markdown for a client that asks for it", async () => {
   asked.length = 0;
-  await get("/docs/install", "text/markdown, */*");
+  await get("/docs/deploy", "text/markdown, */*");
   await get("/docs", "text/markdown");
-  await get("/docs/install");
+  await get("/docs/deploy");
   await get("/", "text/markdown");
-  expect(asked).toEqual(["/docs/install.md", "/docs.md", "/docs/install", "/"]);
+  expect(asked).toEqual(["/docs/deploy.md", "/docs.md", "/docs/deploy", "/"]);
 });
 
 test("every answer has the security headers, and docs vary by Accept", async () => {
-  const r = await get("/docs/install");
+  const r = await get("/docs/deploy");
   expect(r.headers.get("Content-Security-Policy")).toContain("default-src 'none'");
   expect(r.headers.get("Vary")).toBe("Accept");
+});
+
+test("the deploy page's old address, which published packages link to, redirects", async () => {
+  for (const [from, to] of [
+    ["/docs/install", "/docs/deploy"],
+    ["/docs/install/", "/docs/deploy"],
+    ["/docs/install.md", "/docs/deploy.md"],
+  ] as const) {
+    const r = await get(from, "text/markdown");
+    expect(r.status).toBe(301);
+    expect(r.headers.get("Location")).toBe(`https://site.test${to}`);
+    expect(await r.text()).toContain(to);
+  }
 });
