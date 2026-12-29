@@ -19,6 +19,8 @@ agent.
 
 An instance has one for each side, so an agent using your tools never sees that reports can be read:
 
+![Agents using your tools send reports, one way, to the Feedback MCP server of your instance, which stores them. You and your agent read and triage those reports through its Review MCP server. Nothing on the feedback side reads reports.](/diagrams/two-mcp-servers.svg)
+
 | Server       | For                         | Address         | Tools                                                          |
 | ------------ | --------------------------- | --------------- | -------------------------------------------------------------- |
 | **Feedback** | The agents using your tools | `/feedback/mcp` | `report_feedback`                                              |

@@ -23,7 +23,8 @@ nothing for a hosted service (sign-up, waitlist, billing, an operator's portal).
 - **`brutal-site`** (`site/`, its Astro project in `site/web/`, kept apart because cf switches to
   a framework build when it finds Astro in a folder): thatsbrutal.fyi, the landing page and docs.
   Docs are markdown in `site/web/src/docs/`, shown as pages and served raw (`/docs/deploy.md`, or
-  `Accept: text/markdown`); `/llms.txt` lists them. **`deploy.md` is the agent path**: change it in
+  `Accept: text/markdown`); `/llms.txt` lists them. A diagram is a markdown image
+  of `/diagrams/x.svg`, drawn inline from `src/diagrams/` (a wide and a `-narrow` file). **`deploy.md` is the agent path**: change it in
   the same change as the command it describes. Static, no script. Its look is `@brutal-ai/design`
   (`packages/design`): the design tokens (`tokens.ts` and `tokens.css`, kept equal by a test),
   Archivo Black self-hosted, `.brutal-wordmark` and the icons (`icons/`, the wordmark's B; both
