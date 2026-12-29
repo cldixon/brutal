@@ -1,5 +1,6 @@
 import type { MarkdownInstance } from "astro";
 import { withDiagrams } from "./diagrams";
+import { withShots } from "./shots";
 
 /** The docs: each page is one markdown file in docs/, shown as HTML and served as it is too. */
 interface Frontmatter {
@@ -38,7 +39,7 @@ const forAgents = (body: string) =>
       /\]\((\/docs(?:\/[\w-]+)?)(#[\w-]+)?\)/g,
       (_, path, hash = "") => `](${ORIGIN}${path}.md${hash})`,
     )
-    .replace(/\]\(\/diagrams\//g, `](${ORIGIN}/diagrams/`);
+    .replace(/\]\(\/(diagrams|shots)\//g, `](${ORIGIN}/$1/`);
 
 function load(slug: string) {
   const file = `./docs/${slug}.md`;
@@ -58,7 +59,7 @@ function load(slug: string) {
       ...[...body.matchAll(/<a id="([\w-]+)">/g)].map((m) => m[1]),
     ],
     body,
-    html: async () => withDiagrams(await page.compiledContent()),
+    html: async () => withShots(withDiagrams(await page.compiledContent())),
     markdown: `# ${title}\n\n${forAgents(body)}\n`,
   };
 }

@@ -27,7 +27,8 @@ nothing for a hosted service (sign-up, waitlist, billing, an operator's portal).
   `SECTIONS` in `site/web/src/docs.ts`; a page in none, or a docs link or anchor that leads nowhere,
   fails the build. A heading that moves to another page leaves an `<a id="old-anchor">` behind. A
   diagram is a markdown image of `/diagrams/x.svg`, drawn inline from `src/diagrams/` (a wide and a
-  `-narrow` file). **`deploy.md` and `mcp-servers.md` are agent paths**, each complete by itself:
+  `-narrow` file); a picture of the app is one of `/shots/x.png` (`src/shots/`, with `-narrow` and `-dark`
+  files), drawn from the real app by `scripts/app-shot.ts`: run it again when the app's look changes. **`deploy.md` and `mcp-servers.md` are agent paths**, each complete by itself:
   change them in the same change as what they describe. Static; the scripts are the theme's and the
   docs' menu and copy buttons (`Docs.astro`). The docs are light until the reader picks dark with the toggle, whatever the system says, and look like
   a developer tool's: the wordmark is their only display type. The landing page is always light.
