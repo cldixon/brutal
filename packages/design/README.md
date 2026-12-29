@@ -10,6 +10,8 @@ only its own layout.
   (`--background`, `--muted-foreground`, …). A surface never writes a colour of its own.
 - `src/fonts.css`, `src/wordmark.css`: Archivo Black (OFL 1.1), self-hosted, and `.brutal-wordmark`.
 - `src/block.css`: `.brutal-block`, a box in the wordmark's outline and extrusion. For one thing on a page.
+- `src/fist.svg`, `src/fist.css`: the gloved fist, `.brutal-fist`, that points at the next step and
+  punches when its link is pointed at. Drawn inline, once a page.
 - `src/nav.css`: `.brutal-nav`, the grouped list of pages in a side panel (the docs, the instance's
   Settings).
 - `src/button.css`: `.brutal-button`, the one main action, and `.brutal-link`, every quieter one, for a

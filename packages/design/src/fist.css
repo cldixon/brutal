@@ -1,0 +1,63 @@
+/*
+ * The fist (fist.svg, drawn inline): a gloved one, pointing right, in the wordmark's outline and
+ * extrusion. In a link it punches through the link's right edge when that's pointed at, and once when
+ * `data-jab` is set. It rests --brutal-fist-reach short of where it lands.
+ */
+.brutal-fist {
+  --brutal-fist-reach: 3.25rem;
+  display: block;
+  flex: none;
+  width: 4.75rem;
+  overflow: visible;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.brutal-fist :is(.extrusion, .face) {
+  stroke: var(--brutal-color-ink);
+}
+.brutal-fist .extrusion {
+  fill: var(--brutal-color-ink);
+}
+.brutal-fist .face {
+  fill: var(--brutal-color-paper);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brutal-fist {
+    transition: translate 200ms ease-out;
+  }
+  a[data-jab] .brutal-fist {
+    animation: brutal-jab 700ms;
+  }
+  a:focus-visible .brutal-fist {
+    translate: var(--brutal-fist-reach);
+    animation: brutal-punch 380ms;
+  }
+  /* A finger leaves :hover behind after a tap. */
+  @media (hover: hover) {
+    a:hover .brutal-fist {
+      translate: var(--brutal-fist-reach);
+      animation: brutal-punch 380ms;
+    }
+  }
+}
+/* Wind up, land hard, settle. */
+@keyframes brutal-punch {
+  45% {
+    translate: -0.875rem;
+    animation-timing-function: cubic-bezier(0.7, 0, 1, 0.6);
+  }
+  72% {
+    translate: calc(var(--brutal-fist-reach) + 0.375rem);
+  }
+}
+@keyframes brutal-jab {
+  25% {
+    translate: -0.875rem;
+    animation-timing-function: cubic-bezier(0.7, 0, 1, 0.6);
+  }
+  40%,
+  55% {
+    translate: var(--brutal-fist-reach);
+  }
+}

@@ -1,0 +1,32 @@
+<svg class="brutal-fist" viewBox="1 5 108 80" aria-hidden="true">
+  <defs>
+    <g id="brutal-fist">
+      <path d="M20 22C30 20 34 8 48 7H76V71H44C34 71 30 62 20 60Z" />
+      <rect x="50" y="7" width="40" height="17" rx="6" />
+      <rect x="46" y="23" width="49" height="17" rx="6" />
+      <rect x="46" y="39" width="47" height="17" rx="6" />
+      <rect x="48" y="55" width="38" height="16" rx="6" />
+      <path d="M34 26C38 14 50 14 58 20L72 29C79 34 76 45 67 44C62 43 58 41 54 38C50 44 44 48 36 48" />
+      <path d="M3 16H20V66H3Z" />
+    </g>
+  </defs>
+  <g class="extrusion">
+    <use href="#brutal-fist" x="0.5" y="0.5" />
+    <use href="#brutal-fist" x="1" y="1" />
+    <use href="#brutal-fist" x="1.5" y="1.5" />
+    <use href="#brutal-fist" x="2" y="2" />
+    <use href="#brutal-fist" x="2.5" y="2.5" />
+    <use href="#brutal-fist" x="3" y="3" />
+    <use href="#brutal-fist" x="3.5" y="3.5" />
+    <use href="#brutal-fist" x="4" y="4" />
+    <use href="#brutal-fist" x="4.5" y="4.5" />
+    <use href="#brutal-fist" x="5" y="5" />
+    <use href="#brutal-fist" x="5.5" y="5.5" />
+    <use href="#brutal-fist" x="6" y="6" />
+    <use href="#brutal-fist" x="6.5" y="6.5" />
+    <use href="#brutal-fist" x="7" y="7" />
+    <use href="#brutal-fist" x="7.5" y="7.5" />
+    <use href="#brutal-fist" x="8" y="8" />
+  </g>
+  <use class="face" href="#brutal-fist" />
+</svg>
