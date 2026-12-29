@@ -200,8 +200,18 @@ describe("integrations", () => {
   test("without secrets, providers are unavailable and their routes answer 503", async () => {
     const t = await setup({});
     const list = (await (await t.h.call("/api/integrations", { cookie: t.cookie })).json()) as {
-      providers: { id: string; available: boolean }[];
+      providers: { id: string; available: boolean; missing: string[]; callback_url: string }[];
     };
+    // What the settings panel tells the owner to set: names only.
+    expect(list.providers[0]?.missing).toEqual([
+      "INTEGRATIONS_KEY",
+      "GITHUB_APP_CLIENT_ID",
+      "GITHUB_APP_CLIENT_SECRET",
+      "GITHUB_APP_SLUG",
+    ]);
+    expect(list.providers[1]?.callback_url).toBe(
+      "https://brutal.test/api/integrations/linear/callback",
+    );
     expect(list.providers.map((p) => [p.id, p.available])).toEqual([
       ["github", false],
       ["linear", false],
@@ -244,6 +254,7 @@ describe("integrations", () => {
     expect(list.providers[0]).toMatchObject({
       id: "github",
       available: true,
+      missing: [],
       install_url: "https://github.com/apps/brutal-test/installations/new",
     });
     expect(list.integrations).toHaveLength(1);

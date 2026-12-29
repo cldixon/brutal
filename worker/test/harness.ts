@@ -55,6 +55,7 @@ export function harness(env: Record<string, unknown> = {}, deps: Partial<Deps> =
         insert: async (input, keyId) => s.insert(rpc(input), keyId),
         get: async (id) => s.get(id),
         list: async (filter) => s.list(rpc(filter)),
+        summary: async () => s.summary(),
         update: async (id, update) => s.update(id, rpc(update)),
         delete: async (id) => s.delete(id),
         deleteConversation: async (conversationId) => s.deleteConversation(conversationId),

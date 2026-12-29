@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { version } from "../package.json";
 import { claimInstance, instanceOwner, migrated } from "../src/accounts";
 import { safeNext } from "../src/signin";
 import { ACCESS, accessToken, harness } from "./harness";
@@ -25,7 +26,7 @@ describe("signing in through Cloudflare Access", () => {
     const set = res.headers.get("set-cookie") ?? "";
     for (const flag of ["HttpOnly", "Secure", "SameSite=Lax"]) expect(set).toContain(flag);
     const cookie = set.split(";")[0] ?? "";
-    expect(await (await h.call("/api/me", { cookie })).json()).toEqual({ email: OWNER });
+    expect(await (await h.call("/api/me", { cookie })).json()).toEqual({ email: OWNER, version });
 
     const out = await h.call("/api/sign-out", { method: "POST", cookie });
     expect(((await out.json()) as { logout: string }).logout).toBe(

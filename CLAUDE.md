@@ -105,9 +105,20 @@ Durable Object RPC can't carry objects without a prototype (Hono's `c.req.query(
 
 ## Web app
 
-`app/`: Svelte 5 with runes, Vite, no SvelteKit; a tiny router (`router.svelte.ts`). Minimal on
-purpose: black on white, system fonts, plain links, under `@brutal-ai/design`'s wordmark. Pages: sign-in, projects, a project (reports with filters, keys, how to connect), a report (triage, recorded tool
-calls, context). CSP `script-src 'self'; style-src 'self'` (`app/public/_headers`). Biome lints only
+`app/`: Svelte 5 with runes, Vite, no SvelteKit; a tiny router (`router.svelte.ts`). The components are
+**shadcn-svelte's** (Nova style, on Bits UI and Tailwind 4), copied into `app/src/lib/components/ui` and
+kept as they come (alert dialogs alone sit a layer higher, to open over Settings). Add one with
+`bunx shadcn-svelte add <name>` in `app/` (needs www.shadcn-svelte.com). Icons are Lucide's; brand marks
+are Simple Icons' (`BrandIcon.svelte`). **It is an admin console, not a landing page**: no pitch, no
+display type, no heavy borders or shadows; tables, short labels, one-line empty states. The wordmark in
+the header is the one loud thing (the sign-in page aside). Pages: sign-in; the projects table; a project
+with tabs at their own addresses (reports, connect, settings); a report. **Settings** is a dialog over any
+page, addressed by the hash (`#settings/github`), with a searchable, grouped sidebar: a new section is an
+entry in `GROUPS` in `settings/Settings.svelte` and its content; list only what does something. A setting
+is a `Row`: label and description left, control right. **Themes** (`theme.svelte.ts`): system,
+light or dark, kept in the browser as `.dark` on `<html>` (`public/theme.js` sets it before the first paint);
+Settings and all it opens are dark in either, by being put in `#dark-layer`. The Worker's own pages are light. Confirmations go through `confirm()`
+(`confirm.svelte.ts`), never the browser's. CSP `script-src 'self'; style-src 'self'` (`app/public/_headers`). Biome lints only
 `<script>` blocks of `.svelte` files, so its unused-variable and import rules are off there;
 `svelte-check` covers them. Import the schema's lists from `@brutal-ai/schema/constants` in the
 app, so zod stays out of the bundle.

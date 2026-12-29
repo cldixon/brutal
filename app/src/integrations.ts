@@ -6,6 +6,9 @@ export interface ProviderInfo {
   name: string;
   available: boolean;
   install_url: string | null;
+  /** The secrets still to set (their names). */
+  missing: string[];
+  callback_url: string;
 }
 export interface Integration {
   id: string;

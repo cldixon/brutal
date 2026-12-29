@@ -56,6 +56,7 @@ export function projectReports(
     },
     get: (id) => call((s) => s.get(id)),
     list: (filter?: ReportFilter) => call((s) => s.list(filter)),
+    summary: () => call((s) => s.summary()),
     update: (id, update) => call((s) => s.update(id, update)),
     delete: (id) => call((s) => s.delete(id)),
     deleteConversation: (id) => call((s) => s.deleteConversation(id)),

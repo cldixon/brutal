@@ -1,133 +1,99 @@
-/* Minimal: black on white, system fonts, plain links. */
+/*
+ * The web app: Tailwind and shadcn-svelte's components (src/lib/components/ui), kept as they come:
+ * its Nova style in neutral greys. It is an admin console, so it stays quiet: the system's font,
+ * thin borders, no display type. The wordmark in the header is the one loud thing.
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn-svelte/tailwind.css";
+
+/* .dark is on <html> in the dark theme (theme.svelte.ts), and always on Settings' layer. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  color: #111;
-  background: #fff;
-  font:
-    15px / 1.5 system-ui,
-    -apple-system,
-    "Segoe UI",
-    sans-serif;
-}
-body {
-  margin: 0;
-}
-main {
-  max-width: 64rem;
-  margin: 0 auto;
-  padding: 1.5rem 1rem 4rem;
-}
-a {
-  color: inherit;
-}
-h1 {
-  font-size: 1.6rem;
-  margin: 1.5rem 0 0.5rem;
-}
-h2 {
-  font-size: 1.1rem;
-  margin: 2rem 0 0.5rem;
-}
-nav {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  justify-content: space-between;
-}
-nav .brand {
-  font-size: 2.25rem;
-  text-decoration: none;
-}
-.muted {
-  color: #666;
-}
-.error {
-  color: #b00;
-}
-table {
-  border-collapse: collapse;
-  width: 100%;
-}
-th,
-td {
-  text-align: left;
-  padding: 0.35rem 0.5rem;
-  border-bottom: 1px solid #ddd;
-  vertical-align: top;
-}
-pre,
-code.block {
-  display: block;
-  background: #f4f4f4;
-  padding: 0.75rem;
-  overflow-x: auto;
-  white-space: pre-wrap;
-  word-break: break-all;
-}
-form.row,
-p.row {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  align-items: center;
-  margin: 0.5rem 0 1rem;
-}
-input,
-select,
-button {
-  font: inherit;
-  padding: 0.35rem 0.6rem;
-  border: 1px solid #111;
-  border-radius: 0;
-  background: #fff;
-  color: #111;
-}
-button {
-  cursor: pointer;
-}
-a.button {
-  display: inline-block;
-  padding: 0.35rem 0.6rem;
-  text-decoration: none;
-}
-a.button,
-button.primary {
-  background: #111;
-  color: #fff;
-}
-button.link {
-  border: 0;
-  padding: 0;
-  text-decoration: underline;
-  background: none;
-}
-.secret {
-  border: 1px solid #111;
-  padding: 0.75rem;
-  margin: 0.5rem 0 1rem;
+  --radius: 0.5rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.5 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.88 0 0);
+  --ring: oklch(0.708 0 0);
 }
 
-/* The sign-in page: one sentence, with the wordmark set into it at full size. */
-.hello {
-  padding-top: clamp(1.5rem, 12vh, 7rem);
-  font-size: var(--brutal-text-lg);
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.13 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.18 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.18 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.556 0 0);
+  /* The wordmark, turned over: a dark face with a light edge and extrusion. */
+  --brutal-color-ink: oklch(0.985 0 0);
+  --brutal-color-paper: oklch(0.13 0 0);
 }
-.hello h1 {
-  margin: 0 0 var(--brutal-space-5);
-  font-size: clamp(1.75rem, 5vw, 2.75rem);
-  line-height: 1.2;
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--brutal-font-body);
+  --font-mono: var(--brutal-font-mono);
+  --font-heading: var(--brutal-font-body);
 }
-.hello .brutal-wordmark {
-  display: block;
-  width: fit-content;
-  margin: 0.08em 0 0;
-  font-size: clamp(3rem, 19vw, 13rem);
-}
-.hello .button {
-  padding: 0.7rem 1.4rem;
-  font-weight: 700;
-}
-.hello .docs strong {
-  font-family: var(--brutal-font-display);
-  font-weight: 400;
-  text-transform: uppercase;
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans text-sm antialiased;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 }

@@ -92,10 +92,18 @@ async function pkce(): Promise<{ verifier: string; challenge: string }> {
 
 // --- Providers --------------------------------------------------------------------------------
 
+type SecretName =
+  | "INTEGRATIONS_KEY"
+  | "GITHUB_APP_CLIENT_ID"
+  | "GITHUB_APP_CLIENT_SECRET"
+  | "GITHUB_APP_SLUG"
+  | "LINEAR_CLIENT_ID"
+  | "LINEAR_CLIENT_SECRET";
+
 interface Provider {
   name: string;
-  /** Client id and secret are set on this deployment. */
-  configured(env: Bindings): boolean;
+  /** The secrets it needs beside INTEGRATIONS_KEY; without them it is unavailable. */
+  secrets: SecretName[];
   authorizeUrl(env: Bindings, a: { state: string; challenge: string; redirect: string }): string;
   exchange(
     f: Fetch,
@@ -161,7 +169,7 @@ async function githubGet<T>(f: Fetch, token: string, path: string): Promise<T> {
  */
 const github: Provider = {
   name: "GitHub",
-  configured: (env) => Boolean(env.GITHUB_APP_CLIENT_ID && env.GITHUB_APP_CLIENT_SECRET),
+  secrets: ["GITHUB_APP_CLIENT_ID", "GITHUB_APP_CLIENT_SECRET"],
   authorizeUrl(env, a) {
     const q = new URLSearchParams({
       client_id: env.GITHUB_APP_CLIENT_ID ?? "",
@@ -290,7 +298,7 @@ async function linearQuery<T>(
 /** Linear through an OAuth2 app with `read` and `issues:create`, acting as the person. */
 const linear: Provider = {
   name: "Linear",
-  configured: (env) => Boolean(env.LINEAR_CLIENT_ID && env.LINEAR_CLIENT_SECRET),
+  secrets: ["LINEAR_CLIENT_ID", "LINEAR_CLIENT_SECRET"],
   authorizeUrl(env, a) {
     const q = new URLSearchParams({
       client_id: env.LINEAR_CLIENT_ID ?? "",
@@ -374,6 +382,7 @@ const linear: Provider = {
 };
 
 const PROVIDER: Record<ProviderId, Provider> = { github, linear };
+const configured = (env: Bindings, p: ProviderId) => PROVIDER[p].secrets.every((s) => env[s]);
 const isProvider = (p: string): p is ProviderId => (PROVIDERS as string[]).includes(p);
 
 // --- Storage ----------------------------------------------------------------------------------
@@ -511,7 +520,7 @@ export function registerIntegrationRoutes(
   /** The provider, set up on this deployment, and the key that seals its tokens; else a 503. */
   const ready = async (env: Bindings, p: ProviderId) => {
     const key = await sealingKey(env);
-    if (!key || !PROVIDER[p].configured(env)) {
+    if (!key || !configured(env, p)) {
       throw new IntegrationError(`${PROVIDER[p].name} isn't set up on this deployment.`, 503);
     }
     return key;
@@ -544,11 +553,19 @@ export function registerIntegrationRoutes(
       providers: PROVIDERS.map((p) => ({
         id: p,
         name: PROVIDER[p].name,
-        available: Boolean(key) && PROVIDER[p].configured(c.env),
+        available: Boolean(key) && configured(c.env, p),
         install_url:
           p === "github" && c.env.GITHUB_APP_SLUG
             ? `https://github.com/apps/${encodeURIComponent(c.env.GITHUB_APP_SLUG)}/installations/new`
             : null,
+        // For the settings panel's setup steps: what is still to set (names, never values).
+        missing: [
+          ...(key ? [] : ["INTEGRATIONS_KEY"]),
+          ...PROVIDER[p].secrets.filter((s) => !c.env[s]),
+          // Optional for GitHub, but without it there is no link to install the app.
+          ...(p === "github" && !c.env.GITHUB_APP_SLUG ? ["GITHUB_APP_SLUG"] : []),
+        ],
+        callback_url: callbackUrl(c.req.raw, p),
       })),
       integrations: results.map(info),
     });
@@ -626,7 +643,7 @@ export function registerIntegrationRoutes(
       const back = (outcome: string) => {
         const url = new URL(saved.return_to, "https://x");
         url.searchParams.set("integration", outcome);
-        return c.redirect(url.pathname + url.search, 302);
+        return c.redirect(url.pathname + url.search + url.hash, 302);
       };
       const code = c.req.query("code");
       if (!code) return back("cancelled");
@@ -649,7 +666,7 @@ export function registerIntegrationRoutes(
       const row = await findRow(c.var.db, c.var.user.id, c.req.param("id") ?? "");
       if (!row) return problem("Not found.", 404);
       const key = await sealingKey(c.env);
-      if (key && PROVIDER[row.provider].configured(c.env)) {
+      if (key && configured(c.env, row.provider)) {
         try {
           await PROVIDER[row.provider].revoke(deps.providerFetch(c.env), c.env, {
             access: await unseal(key, row.access_token, row.id),

@@ -1,48 +1,61 @@
 <script lang="ts">
-import { api, type Project, when } from "../api";
-import Integrations from "../Integrations.svelte";
-import { navigate } from "../router.svelte";
+import PlusIcon from "@lucide/svelte/icons/plus";
+import { Badge } from "$lib/components/ui/badge/index.js";
+import { Button } from "$lib/components/ui/button/index.js";
+import * as Table from "$lib/components/ui/table/index.js";
+import { ago, api, date, message, type ProjectSummary, when } from "../api";
+import Empty from "../Empty.svelte";
+import NewProject from "../project/NewProject.svelte";
 
-let projects = $state<Project[] | null>(null);
-let name = $state("");
+let projects = $state<ProjectSummary[] | null>(null);
+let creating = $state(false);
 let error = $state("");
 
-api<{ projects: Project[] }>("/projects")
+api<{ projects: ProjectSummary[] }>("/projects")
   .then((r) => (projects = r.projects))
-  .catch((e) => (error = (e as Error).message));
-
-async function create(event: SubmitEvent) {
-  event.preventDefault();
-  error = "";
-  try {
-    const project = await api<Project>("/projects", { method: "POST", body: { name } });
-    navigate(`/projects/${project.id}`);
-  } catch (e) {
-    error = (e as Error).message;
-  }
-}
+  .catch((e) => (error = message(e)));
 </script>
 
-<h1>Projects</h1>
-<p class="muted">A project is one agent or tool you're collecting feedback on. Each has its own keys and reports.</p>
-<form class="row" onsubmit={create}>
-  <input bind:value={name} placeholder="Project name" maxlength="80" required />
-  <button class="primary">New project</button>
-</form>
-{#if error}<p class="error">{error}</p>{/if}
-{#if projects === null}
-  <p class="muted">Loading…</p>
-{:else if projects.length === 0}
-  <p class="muted">No projects yet.</p>
-{:else}
-  <table>
-    <thead><tr><th>Name</th><th>Created</th></tr></thead>
-    <tbody>
-      {#each projects as p (p.id)}
-        <tr><td><a href={`/projects/${p.id}`}>{p.name}</a></td><td class="muted">{when(p.created_at)}</td></tr>
-      {/each}
-    </tbody>
-  </table>
+<div class="mb-4 flex h-8 items-center justify-between gap-4">
+  <h1 class="text-xl font-semibold">Projects</h1>
+  <Button onclick={() => (creating = true)}><PlusIcon /> New project</Button>
+</div>
+{#if error}<p class="mb-4 text-destructive" role="alert">{error}</p>{/if}
+
+{#if projects}
+  <div class="overflow-hidden rounded-lg border">
+    {#if projects.length === 0}
+      <Empty title="No projects yet" about="Create one for each agent, tool or MCP server you want feedback on.">
+        <Button variant="outline" onclick={() => (creating = true)}>New project</Button>
+      </Empty>
+    {:else}
+      <Table.Root>
+        <Table.Header>
+          <Table.Row class="bg-muted/50 hover:bg-muted/50">
+            <Table.Head class="pl-4">Name</Table.Head>
+            <Table.Head>New</Table.Head>
+            <Table.Head>Reports</Table.Head>
+            <Table.Head>Last report</Table.Head>
+            <Table.Head class="pr-4 max-sm:hidden">Created</Table.Head>
+          </Table.Row>
+        </Table.Header>
+        <Table.Body>
+          {#each projects as p (p.id)}
+            <!-- The name's link covers the row. -->
+            <Table.Row class="relative h-12">
+              <Table.Cell class="w-1/2 max-w-0 truncate pl-4">
+                <a class="font-medium outline-none after:absolute after:inset-0 focus-visible:underline" href={`/projects/${p.id}`}>{p.name}</a>
+              </Table.Cell>
+              <Table.Cell>{#if p.reports?.new}<Badge>{p.reports.new}</Badge>{:else}<span class="text-muted-foreground">{p.reports ? 0 : "–"}</span>{/if}</Table.Cell>
+              <Table.Cell class="tabular-nums">{p.reports?.total ?? "–"}</Table.Cell>
+              <Table.Cell class="text-muted-foreground" title={p.reports?.last ? when(p.reports.last) : undefined}>{p.reports?.last ? ago(p.reports.last) : "None yet"}</Table.Cell>
+              <Table.Cell class="pr-4 text-muted-foreground max-sm:hidden">{date(p.created_at)}</Table.Cell>
+            </Table.Row>
+          {/each}
+        </Table.Body>
+      </Table.Root>
+    {/if}
+  </div>
 {/if}
 
-<Integrations />
+<NewProject bind:open={creating} />

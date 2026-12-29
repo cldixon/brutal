@@ -1,10 +1,13 @@
 import { svelte } from "@sveltejs/vite-plugin-svelte";
+import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 
 // The web app, built to dist/ for the Worker's static assets. In dev, the Worker (bun run dev at
 // the root, port 8787) answers the API.
 export default defineConfig({
-  plugins: [svelte()],
+  plugins: [tailwindcss(), svelte()],
+  // Where shadcn-svelte puts its components (components.json).
+  resolve: { alias: { $lib: new URL("./src/lib", import.meta.url).pathname } },
   // Fonts stay files: the CSP allows no data: fonts.
   build: {
     outDir: "dist",

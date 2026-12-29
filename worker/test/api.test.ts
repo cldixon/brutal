@@ -43,6 +43,16 @@ describe("projects and keys", () => {
     };
     expect(list.projects.map((p) => p.id)).toEqual([a.project.id]);
 
+    await h.keyed(a.ingest, "/v1/reports", { method: "POST", body: JSON.stringify(report) });
+    const counted = (await (await h.call("/api/projects", { cookie: a.cookie })).json()) as {
+      projects: { reports: unknown }[];
+    };
+    expect(counted.projects[0]?.reports).toMatchObject({
+      total: 1,
+      new: 1,
+      last: expect.any(String),
+    });
+
     const stranger = await h.signIn("stranger@example.com");
     for (const path of [`/api/projects/${a.project.id}`, `/api/projects/${a.project.id}/reports`]) {
       expect((await h.call(path, { cookie: stranger })).status).toBe(404);

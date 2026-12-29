@@ -1,12 +1,11 @@
 # Integrations: issues in GitHub and Linear
 
-A person connects GitHub or Linear once (the Projects page, under Integrations, or "Connect …"
-on a report), then creates an issue from any report in their projects with **Create issue** on
+A person connects GitHub or Linear once (Settings → GitHub or Linear, which a report links to), then creates an issue from any report in their projects with **Create issue** on
 the report's page. The issue's link is set on the report and its status becomes `linked`.
 
 The code is `worker/src/integrations.ts` (routes, providers, token sealing) and
 `worker/src/issue-body.ts` (the issue's title and body). Until the secrets below are set, both
-providers show as unavailable and their routes answer 503; nothing else changes.
+providers show as not set up, with the steps and the secrets still missing, and their routes answer 503; nothing else changes.
 
 ## Setup
 
@@ -27,7 +26,8 @@ Linear both accept a loopback http callback) and put the same names in `worker/.
 
 ## How it works
 
-- `GET /api/integrations`: the providers (available or not) and the person's connections (id,
+- `GET /api/integrations`: the providers (available or not, the names of the missing secrets, the
+  callback URL) and the person's connections (id,
   provider, account, created; never tokens).
 - `GET /api/integrations/:provider/connect?return=/path`: stores a random `state` (its hash),
   bound to the session's hash, with a PKCE verifier (S256) for 10 minutes, and redirects to the
