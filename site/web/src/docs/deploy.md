@@ -14,6 +14,10 @@ To have a coding agent do it, give it this line. The page it names is this one, 
 Read https://thatsbrutal.fyi/docs/deploy.md and set up Brutal in my Cloudflare account.
 ```
 
+An example instance with multiple active projects:
+
+![The Brutal web app in a browser. A projects table lists a billing MCP server, a docs search and a support agent, each with its new and total reports. Over it, the billing server's reports: a date filter that rejects 2026-Q4, a refund that can't be made for a single line, totals with no currency, each with its tool, kind, impact and status.](/shots/app.png)
+
 ## What you need
 
 - [Bun](https://bun.sh) 1.2 or later.

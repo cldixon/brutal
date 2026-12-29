@@ -312,28 +312,6 @@ h2 {
     display: block;
   }
 }
-/* A diagram: one drawing for a wide page, another for a phone (diagrams.ts). */
-.diagram {
-  margin: var(--brutal-space-4) 0;
-}
-.diagram svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.diagram .narrow {
-  display: none;
-  max-width: 24rem;
-  margin: 0 auto;
-}
-@media (max-width: 34rem) {
-  .diagram .wide {
-    display: none;
-  }
-  .diagram .narrow {
-    display: block;
-  }
-}
 pre {
   white-space: pre-wrap;
   overflow-wrap: break-word;
@@ -356,4 +334,18 @@ pre {
 }
 .diagram [stroke="#555"] {
   stroke: var(--muted-foreground);
+}
+/* A picture of the app: one for each theme, and on a phone one drawn for it (shots.ts). */
+.shot {
+  margin: var(--brutal-space-4) 0;
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: calc(var(--radius) + 4px);
+}
+.dark .shot .light,
+html:not(.dark) .shot .dark-only {
+  display: none;
 }
