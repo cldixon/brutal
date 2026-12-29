@@ -3,17 +3,14 @@
  * look, without script. Built to /consent.css, a fixed name the Worker can link (vite.config.ts).
  */
 @import "@brutal-ai/design/tokens.css";
+@import "@brutal-ai/design/palette.css";
 @import "@brutal-ai/design/fonts.css";
 @import "@brutal-ai/design/wordmark.css";
 
 :root {
-  color: #111;
-  background: #fff;
-  font:
-    15px / 1.5 system-ui,
-    -apple-system,
-    "Segoe UI",
-    sans-serif;
+  color: var(--foreground);
+  background: var(--background);
+  font: 15px / 1.5 var(--brutal-font-body);
 }
 body {
   margin: 0;
@@ -33,13 +30,13 @@ h1 {
   margin: 1.5rem 0 0.5rem;
 }
 .muted {
-  color: #666;
+  color: var(--muted-foreground);
 }
 .error {
-  color: #b00;
+  color: var(--destructive);
 }
 fieldset {
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   margin: 1rem 0;
   padding: 0.75rem 1rem;
 }
@@ -55,10 +52,10 @@ input,
 button {
   font: inherit;
   padding: 0.3rem 0.6rem;
-  border: 1px solid #111;
+  border: 1px solid var(--foreground);
   border-radius: 0;
-  background: #fff;
-  color: #111;
+  background: var(--background);
+  color: var(--foreground);
 }
 input[type="radio"] {
   padding: 0;
@@ -67,8 +64,8 @@ button {
   cursor: pointer;
 }
 button.primary {
-  background: #111;
-  color: #fff;
+  background: var(--foreground);
+  color: var(--background);
 }
 .row {
   display: flex;

@@ -1,19 +1,28 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { cssVar, TOKENS, type TokenName } from "../src/tokens.ts";
+import { cssVar, DARK_TOKENS, TOKENS, type TokenName } from "../src/tokens.ts";
 
-const css = readFileSync(new URL("../src/tokens.css", import.meta.url), "utf8");
-const declared = new Map(
-  [...css.matchAll(/(--brutal-[a-z0-9-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]),
-);
+const read = (file: string) => readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8");
 
-test("tokens.css declares every token with the value tokens.ts gives it", () => {
-  for (const [name, value] of Object.entries(TOKENS)) {
-    expect(declared.get(cssVar(name as TokenName))).toBe(value);
-  }
+/** The custom properties a file declares in its `:root` or `.dark` block. */
+function declared(css: string, selector: string): Record<string, string> {
+  const block = css.split(`\n${selector} {`)[1]?.split("\n}")[0] ?? "";
+  return Object.fromEntries(
+    [...block.matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2]?.trim()]),
+  );
+}
+const asCss = (tokens: object) =>
+  Object.fromEntries(Object.entries(tokens).map(([n, v]) => [cssVar(n as TokenName), v]));
+
+test("tokens.css and tokens.ts say the same, in light and dark", () => {
+  const css = read("tokens.css");
+  expect(declared(css, ":root")).toEqual(asCss(TOKENS));
+  expect(declared(css, ".dark")).toEqual(asCss(DARK_TOKENS));
 });
 
-test("tokens.css declares nothing tokens.ts doesn't", () => {
-  const known = new Set(Object.keys(TOKENS).map((n) => cssVar(n as TokenName)));
-  expect([...declared.keys()].filter((n) => !known.has(n))).toEqual([]);
+test("every colour of the palette has a dark one", () => {
+  const css = read("palette.css");
+  const light = Object.keys(declared(css, ":root")).filter((n) => n !== "--radius");
+  expect(light.length).toBeGreaterThan(15);
+  expect(Object.keys(declared(css, ".dark"))).toEqual(light);
 });

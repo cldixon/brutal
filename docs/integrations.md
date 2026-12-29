@@ -11,7 +11,7 @@ providers show as not set up, with the steps and the secrets still missing, and 
 
 The owner registers their own GitHub App or Linear application and sets its values as the Worker's
 secrets with `brutal secrets set`. The steps are in the docs, under "Issues in GitHub and Linear":
-`site/web/src/docs/manage.md`. The secrets are `INTEGRATIONS_KEY` (32 random bytes, base64: people's
+`site/web/src/docs/integrations.md`. The secrets are `INTEGRATIONS_KEY` (32 random bytes, base64: people's
 tokens are stored in D1 encrypted with AES-GCM under it, and changing it means reconnecting),
 `GITHUB_APP_CLIENT_ID`, `GITHUB_APP_CLIENT_SECRET`, `GITHUB_APP_SLUG`, `LINEAR_CLIENT_ID` and
 `LINEAR_CLIENT_SECRET`. Callback URLs are on the instance's own address.

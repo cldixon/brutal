@@ -1,0 +1,39 @@
+/*
+ * A side panel's list of pages, in groups: the docs' left panel and the instance's Settings. A group
+ * is a `.brutal-nav-title` and a list; `aria-current="page"` marks the page that's open.
+ * Needs palette.css. The surface lays the panel out.
+ */
+.brutal-nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.brutal-nav-title {
+  margin: 0 0 0.25rem;
+  padding: 0 0.5rem;
+  color: var(--muted-foreground);
+  font-size: 0.857em;
+  line-height: 1.35;
+}
+.brutal-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: calc(var(--radius) - 2px);
+  line-height: 1.35;
+  text-decoration: none;
+  outline: none;
+}
+.brutal-nav a:hover {
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
+}
+.brutal-nav a:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+}
+.brutal-nav a[aria-current="page"] {
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  font-weight: 500;
+}

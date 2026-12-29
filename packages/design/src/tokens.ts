@@ -4,16 +4,16 @@
  * the system's fonts for everything else, and the wordmark's extrusion. tokens.css must say the same (test/tokens.test.ts checks it).
  */
 export const TOKENS = {
-  // Colour: black and white, a grey for secondary text (7:1 on paper) and a tint for code.
+  // The wordmark's and the site's black and white. Every other colour is the palette's
+  // (palette.css).
   "color-ink": "#000",
   "color-paper": "#fff",
-  "color-muted": "#555",
-  "color-tint": "#f2f2f2",
 
   // Type
   "font-display": '"Archivo Black", "Arial Black", Impact, sans-serif',
   "font-body": 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
   "font-mono": 'ui-monospace, "SF Mono", Menlo, Consolas, monospace',
+  "text-xs": "0.875rem",
   "text-sm": "0.9375rem",
   "text-base": "1.0625rem",
   "text-lg": "1.25rem",
@@ -42,6 +42,12 @@ export const TOKENS = {
   gutter: "1.5rem",
   target: "44px",
 } as const;
+
+/** What `.dark` changes: the wordmark turns over, a dark face with a light edge and extrusion. */
+export const DARK_TOKENS = {
+  "color-ink": "oklch(0.985 0 0)",
+  "color-paper": "oklch(0.13 0 0)",
+} as const satisfies Partial<Record<keyof typeof TOKENS, string>>;
 
 export type TokenName = keyof typeof TOKENS;
 

@@ -23,13 +23,17 @@ nothing for a hosted service (sign-up, waitlist, billing, an operator's portal).
 - **`brutal-site`** (`site/`, its Astro project in `site/web/`, kept apart because cf switches to
   a framework build when it finds Astro in a folder): thatsbrutal.fyi, the landing page and docs.
   Docs are markdown in `site/web/src/docs/`, shown as pages and served raw (`/docs/deploy.md`, or
-  `Accept: text/markdown`); `/llms.txt` lists them. A diagram is a markdown image
-  of `/diagrams/x.svg`, drawn inline from `src/diagrams/` (a wide and a `-narrow` file). **`deploy.md` is the agent path**: change it in
-  the same change as the command it describes. Static, no script. Its look is `@brutal-ai/design`
-  (`packages/design`): the design tokens (`tokens.ts` and `tokens.css`, kept equal by a test),
-  Archivo Black self-hosted, `.brutal-wordmark` and the icons (`icons/`, the wordmark's B; both
-  builds copy them to the root). The instance's pages use the wordmark
-  in their header, and the sign-in page the whole look.
+  `Accept: text/markdown`); `/llms.txt` lists them. The left panel's sections and order are
+  `SECTIONS` in `site/web/src/docs.ts`; a page in none, or a docs link or anchor that leads nowhere,
+  fails the build. A heading that moves to another page leaves an `<a id="old-anchor">` behind. A
+  diagram is a markdown image of `/diagrams/x.svg`, drawn inline from `src/diagrams/` (a wide and a
+  `-narrow` file). **`deploy.md` and `mcp-servers.md` are agent paths**, each complete by itself:
+  change them in the same change as what they describe. Static; the scripts are the theme's and the
+  docs' menu and copy buttons (`Docs.astro`). The docs are light or dark, with a toggle, and look like
+  a developer tool's: the wordmark is their only display type. The landing page is always light.
+- **`@brutal-ai/design`** (`packages/design`, its README): the one design system for the site and
+  the instance: tokens, the light and dark palette, the wordmark, the side panel's list (`nav.css`, for the
+  docs and Settings), long text (`prose.css`), icons, `theme.js`, and the Svelte components. A colour or a component that isn't a page's own goes there.
 
 `cldixon/cldixon-brutal` is the owner's own instance (brutal.cldixon.dev). The old hosted
 app (code at commit `9b98a11`) was deleted in December 2026.
@@ -76,7 +80,7 @@ How an instance works:
   target. Tokens are sealed in D1 `integrations` with AES-GCM under the `INTEGRATIONS_KEY`
   secret, refreshed before expiry, and never sent to the browser. Secrets `GITHUB_APP_CLIENT_ID`,
   `GITHUB_APP_CLIENT_SECRET`, `GITHUB_APP_SLUG`, `LINEAR_CLIENT_ID`, `LINEAR_CLIENT_SECRET`
-  (`brutal secrets set`; steps in `site/web/src/docs/manage.md`); without them a provider is unavailable and its routes
+  (`brutal secrets set`; steps in `site/web/src/docs/integrations.md`); without them a provider is unavailable and its routes
   answer 503. Provider calls go through `Deps.providerFetch` (fake servers in tests). The issue
   body (`worker/src/issue-body.ts`, pure, for clustering to reuse) makes report text inert: no
   mentions, issue references, images or HTML, and fences it cannot close.
@@ -120,9 +124,9 @@ Durable Object RPC can't carry objects without a prototype (Hono's `c.req.query(
 ## Web app
 
 `app/`: Svelte 5 with runes, Vite, no SvelteKit; a tiny router (`router.svelte.ts`). The components are
-**shadcn-svelte's** (Nova style, on Bits UI and Tailwind 4), copied into `app/src/lib/components/ui` and
-kept as they come (alert dialogs alone sit a layer higher, to open over Settings). Add one with
-`bunx shadcn-svelte add <name>` in `app/` (needs www.shadcn-svelte.com). Icons are Lucide's; brand marks
+**shadcn-svelte's** (Nova style, on Bits UI and Tailwind 4), copied into `packages/design/src/lib/components/ui`
+(`$lib` in the app) and kept as they come (alert dialogs alone sit a layer higher, to open over Settings). Add one with
+`bunx shadcn-svelte add <name>` in `packages/design/` (needs www.shadcn-svelte.com). Icons are Lucide's; brand marks
 are Simple Icons' (`BrandIcon.svelte`). **It is an admin console, not a landing page**: no pitch, no
 display type, no heavy borders or shadows; tables, short labels, one-line empty states. The wordmark in
 the header is the one loud thing (the sign-in page aside). Pages: sign-in; the projects table; a project
@@ -130,7 +134,7 @@ with tabs at their own addresses (reports, connect, settings); a report. **Setti
 page, addressed by the hash (`#settings/github`), with a searchable, grouped sidebar: a new section is an
 entry in `GROUPS` in `settings/Settings.svelte` and its content; list only what does something. A setting
 is a `Row`: label and description left, control right. **Themes** (`theme.svelte.ts`): system,
-light or dark, kept in the browser as `.dark` on `<html>` (`public/theme.js` sets it before the first paint);
+light or dark, kept in the browser as `.dark` on `<html>` (the design package's `public/theme.js` sets it before the first paint);
 Settings and all it opens are dark in either, by being put in `#dark-layer`. The Worker's own pages are light. Confirmations go through `confirm()`
 (`confirm.svelte.ts`), never the browser's. CSP `script-src 'self'; style-src 'self'` (`app/public/_headers`). Biome lints only
 `<script>` blocks of `.svelte` files, so its unused-variable and import rules are off there;

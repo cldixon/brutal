@@ -1,0 +1,22 @@
+---
+/** The docs' navigation: every page by section. */
+import { type Doc, sections } from "../docs";
+
+interface Props {
+  doc: Doc;
+}
+const { doc } = Astro.props;
+---
+
+<nav class="brutal-nav docs-nav" aria-label="Docs">
+  {sections.map((s) => (
+    <p class="brutal-nav-title">{s.title}</p>
+    <ul>
+      {s.pages.map((d) => (
+        <li>
+          <a href={d.path} aria-current={d.slug === doc.slug ? "page" : undefined}>{d.label}</a>
+        </li>
+      ))}
+    </ul>
+  ))}
+</nav>

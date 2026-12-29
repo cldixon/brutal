@@ -3,7 +3,6 @@
 title: Build it into your MCP server
 label: Your MCP server
 description: Give your own MCP server a feedback tool that files reports in Brutal, in TypeScript or any language.
-order: 3.5
 ---
 
 You publish an MCP server, and other people's agents use it. Give it one more tool, for feedback, and
@@ -261,7 +260,7 @@ Idempotency-Key: 0b8f7a52-6c1e-4f0e-9d2b-6a7f0c3f1e55
 | `201`        | Stored: `{ "id": "rep_…", "message": "…" }`. Give `message` to the agent. `ignored` lists any fields you sent that Brutal doesn't know and didn't store |
 | `400`        | Not a valid report. `issues` says what's wrong                                                                                                          |
 | `401`, `403` | The key is missing, wrong or revoked                                                                                                                    |
-| `429`        | Over a [limit](/docs/connect#limits). `limit` says which: `user`, `conversation` or `key`                                                               |
+| `429`        | Over a [limit](/docs/api#limits). `limit` says which: `user`, `conversation` or `key`                                                                   |
 
 Follow these rules, as the SDK does:
 
@@ -424,5 +423,5 @@ In your own automated tests, leave the settings out, or give `createBrutal` a fa
 what it's sent. Don't let tests file real reports. If a test compares your server's list of tools, run it
 both with and without the settings.
 
-Now give your coding agent the [review server](/docs/connect#triage-with-a-coding-agent), so it can read
+Now give your coding agent the [review server](/docs/triage), so it can read
 the reports and fix what they're about.

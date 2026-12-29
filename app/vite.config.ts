@@ -6,8 +6,8 @@ import { defineConfig } from "vite";
 // the root, port 8787) answers the API.
 export default defineConfig({
   plugins: [tailwindcss(), svelte()],
-  // Where shadcn-svelte puts its components (components.json).
-  resolve: { alias: { $lib: new URL("./src/lib", import.meta.url).pathname } },
+  // The components, in the design package.
+  resolve: { alias: { $lib: new URL("../packages/design/src/lib", import.meta.url).pathname } },
   // Fonts stay files: the CSP allows no data: fonts.
   build: {
     outDir: "dist",

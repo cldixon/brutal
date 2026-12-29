@@ -1,4 +1,4 @@
-import { docs, ORIGIN } from "../docs";
+import { ORIGIN, sections } from "../docs";
 
 /** The site for agents (llmstxt.org): what Brutal is, where to start, and every page as markdown. */
 export const GET = () =>
@@ -8,9 +8,14 @@ export const GET = () =>
 
 If you were asked to set Brutal up, read ${ORIGIN}/docs/deploy.md and follow "For a coding agent". It says what to ask the person first, each command with its flags, how to prove it works, and what only a person can do. The one command is \`bun create brutal-ai\` (not create-brutal, which is an unrelated package).
 
-## Docs
+If you were asked to add feedback to an MCP server, read ${ORIGIN}/docs/mcp-servers.md. Everything needed is on that page.
 
-${docs.map((d) => `- [${d.title}](${ORIGIN}${d.path}.md): ${d.description}`).join("\n")}
+${sections
+  .map(
+    (s) =>
+      `## ${s.title}\n\n${s.pages.map((d) => `- [${d.title}](${ORIGIN}${d.path}.md): ${d.description}`).join("\n")}`,
+  )
+  .join("\n\n")}
 
 ## Packages
 

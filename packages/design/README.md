@@ -1,21 +1,24 @@
 # @brutal-ai/design
 
-Brutal's design tokens, its one web font and its wordmark, for every surface to share. The site
-(`site/web`) uses all of it; the app, the consent page and the operator's portal still have their
-own small stylesheets and can move onto these tokens next.
+Brutal's one design system. The landing page and docs (`site/web`), the instance's web app (`app/`)
+and the pages its Worker renders (`app/src/consent.css`) all take their look from here; each keeps
+only its own layout.
 
-- `src/tokens.ts` and `src/tokens.css`: the same list, as a TypeScript object and as CSS custom
-  properties `--brutal-<name>`. Change both; `test/tokens.test.ts` fails when they differ.
-- `src/fonts.css`: Archivo Black (OFL 1.1), self-hosted from `@fontsource/archivo-black`, so a
-  page needs only `font-src 'self'`.
-- `src/wordmark.css`: `.brutal-wordmark`, the extruded "BRUTAL": a white face outlined in black
-  with a solid black extrusion whose depth scales with the font size.
+- `src/tokens.css`, `src/tokens.ts`: type, spacing, the wordmark's extrusion, and the black and white
+  that `.dark` turns over, as `--brutal-<name>`. Change both files; a test fails when they differ.
+- `src/palette.css`: every other colour, light and `.dark`, under the names shadcn-svelte reads
+  (`--background`, `--muted-foreground`, …). A surface never writes a colour of its own.
+- `src/fonts.css`, `src/wordmark.css`: Archivo Black (OFL 1.1), self-hosted, and `.brutal-wordmark`.
+- `src/nav.css`: `.brutal-nav`, the grouped list of pages in a side panel (the docs, the instance's
+  Settings).
+- `src/prose.css`: `.brutal-prose`, long text for reading (the docs): headings, links, code with a
+  copy button, tables.
+- `src/tailwind.css`: Tailwind with the palette as its colours, for a surface that uses the
+  components.
+- `src/lib/`: the Svelte components, imported as `$lib/…` (an alias each app sets).
+  `components/ui` is shadcn-svelte's, kept as it comes: add one with `bunx shadcn-svelte add <name>`
+  here. Beside it, ours: `Copy`, `Row`, `Empty`, `BrandIcon`.
+- `public/`: files served at a site's root: the icons, and `theme.js`, which sets `.dark` on `<html>`
+  before the first paint and works any `data-theme-toggle` button.
 
-The look, plain for now: black on white, the system's fonts for text and code, Archivo Black for
-the wordmark and headings. The extruded wordmark is the one loud thing.
-
-```ts
-import "@brutal-ai/design/tokens.css";
-import "@brutal-ai/design/fonts.css";
-import "@brutal-ai/design/wordmark.css";
-```
+Icons are Lucide's (`@lucide/svelte` in the app, `@lucide/astro` on the site), as they come.

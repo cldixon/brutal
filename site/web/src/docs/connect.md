@@ -1,9 +1,8 @@
 ---
 
 title: Connect your agents
-label: Connect
-description: File and read reports over MCP, the TypeScript SDK or HTTP.
-order: 3
+label: Connect an agent
+description: Add an instance to Claude, Claude Code or any other MCP client.
 ---
 
 This page connects an agent you use or build. To let the agents using an MCP server **you publish**
@@ -52,70 +51,13 @@ Make the keys in the web app, or in the instance's folder:
 bun run keys create --project "My agent" --kind read
 ```
 
-## Your own agent, with the SDK
+## Other ways to connect
 
-The TypeScript SDK gives an agent you build the same tool, and attaches the agent's recent tool
-calls to every report, which an MCP server can't see:
+- <a id="your-own-agent-with-the-sdk"></a>[Your own agent](/docs/sdk): the TypeScript SDK, for an agent
+  you build.
+- [Your MCP server](/docs/mcp-servers): for the agents of the people who use a server you publish.
+- <a id="any-language-over-http"></a><a id="limits"></a>[HTTP API](/docs/api): any language, every
+  route, and the limits on filing.
 
-```sh
-bun add @brutal-ai/sdk
-```
-
-```ts
-import { createBrutal } from "@brutal-ai/sdk";
-
-const brutal = createBrutal({
-  endpoint: process.env.BRUTAL_URL,
-  ingestKey: process.env.BRUTAL_INGEST_KEY,
-});
-const convo = brutal.conversation(conversationId);
-const searchParts = convo.wrap("search_parts", rawSearchParts); // recorded from now on
-// tools: [brutal.anthropicTool(), ...]
-// on a report_feedback call: const text = await convo.handle(block.input)
-```
-
-There is a helper for each API's tool format: Anthropic, OpenAI, Bedrock, the AI SDK, Mastra and
-LangChain. [The repository's README](https://github.com/cldixon/brutal#tool-formats) shows each.
-
-## Any language, over HTTP
-
-| Route                                  | Does                                         | Key    |
-| -------------------------------------- | -------------------------------------------- | ------ |
-| `POST /v1/reports`                     | file a report                                | ingest |
-| `GET /v1/reports`                      | list reports                                 | read   |
-| `GET /v1/reports/:id`                  | one report                                   | read   |
-| `PATCH /v1/reports/:id`                | triage                                       | read   |
-| `DELETE /v1/reports/:id`               | delete one report                            | read   |
-| `DELETE /v1/reports?conversation_id=…` | delete a conversation's reports              | read   |
-| `DELETE /v1/reports?user_id=…`         | delete a user's reports                      | read   |
-| `GET /v1/schema/tool`                  | the tool's name, description and JSON Schema | none   |
-| `GET /v1/openapi.json`                 | the whole API, in OpenAPI 3.1                | none   |
-
-```sh
-curl -X POST "$BRUTAL_URL/v1/reports" \
-  -H "Authorization: Bearer $BRUTAL_INGEST_KEY" -H "Content-Type: application/json" \
-  -d '{"kind":"friction","title":"Rejects 2024-25","summary":"The year filter refused a range.","tool_name":"search_parts"}'
-```
-
-The answer has the report's `id` and a `message`, the line to give back to the agent. Send an
-`Idempotency-Key` header, a random UUID, and the same report sent again is stored once.
-
-Add a `context` object beside the agent's fields for what your code knows: `conversation_id`,
-`app_version`, `branch`, the model, `recent_tool_calls`, and your own fields in `metadata`.
-[The report's fields](/docs/mcp-servers#the-report) and
-[what to do when it fails](/docs/mcp-servers#any-language-over-http) are on the page for MCP servers.
-
-## Triage with a coding agent
-
-Give your coding agent the review server. `list_reports` filters by `kind`, `status`, `tool_name`,
-`impact`, `agent_name`, `app_version` and `branch`; pass `before` (the previous call's `next`) for the
-next page. `update_report` sets a report's `status` (`new`, `triaged`, `linked`, `fixed`, `verified`,
-`wont_fix`) and the `issue_url` that tracks it. `delete_report` is permanent.
-
-## Limits
-
-Filing is limited, so a looping agent can't flood a project: 30 reports a minute per key or
-connection, and 5 a minute per conversation and per user (`context.conversation_id` and
-`context.user_id`, over HTTP). Over a limit
-nothing is stored: HTTP answers `429` with `Retry-After`, and `report_feedback` says that nothing was
-recorded, so the agent's turn goes on. Reading and triage aren't limited.
+<a id="triage-with-a-coding-agent"></a>Once reports come in,
+[triage them with your coding agent](/docs/triage).
