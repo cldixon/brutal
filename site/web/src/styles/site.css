@@ -37,9 +37,23 @@ pre {
   text-decoration: none;
 }
 .site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--brutal-space-2) var(--brutal-space-3);
   margin-top: var(--brutal-space-6);
   color: var(--brutal-color-muted);
   font-size: var(--brutal-text-sm);
+}
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--brutal-space-2);
+}
+.source svg {
+  width: 1.25em;
+  height: 1.25em;
 }
 
 h1,

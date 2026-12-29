@@ -29,15 +29,15 @@ function flaky(losses: number, error: object = new Error("")) {
 }
 
 test("a filing that meets a reset object is tried again, and stored once", async () => {
-  const { store, reports, stubs } = flaky(2);
+  const { store, reports, stubs } = flaky(5);
   const made = await reports.insert(input, null);
-  expect(stubs()).toBe(3);
+  expect(stubs()).toBe(6);
   expect(store.list().reports.map((r) => r.id)).toEqual([made.id]);
 });
 
 test("it gives up in the end, and at once when the object is overloaded", async () => {
   const down = flaky(99);
-  expect(down.reports.insert(input, null)).rejects.toThrow();
+  await expect(down.reports.insert(input, null)).rejects.toThrow();
   const busy = flaky(99, Object.assign(new Error("busy"), { overloaded: true }));
   await busy.reports.insert(input, null).catch(() => {});
   expect(busy.stubs()).toBe(1);

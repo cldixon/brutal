@@ -10,7 +10,15 @@ export type ProjectStub = Omit<ProjectReports, "insert"> & {
   ): ReturnType<ProjectReports["insert"]>;
 };
 
-const RETRY_MS = [100, 400, 1500];
+/** Ten seconds in all: a new project's object has failed every call for more than two (CI, #43). */
+const RETRY_MS = [100, 400, 1500, 3000, 5000];
+
+/** What an error from the platform says about itself; its message is often empty. */
+function describe(error: unknown): string {
+  const e = error as Record<string, unknown>;
+  const flags = ["remote", "retryable", "overloaded", "durableObjectReset"].filter((f) => e?.[f]);
+  return `${String(error)}${flags.length ? ` (${flags.join(", ")})` : ""}`;
+}
 
 /**
  * A project's reports, through its Durable Object. Cloudflare resets objects on every deploy and
@@ -30,8 +38,13 @@ export function projectReports(
       } catch (error) {
         const wait = RETRY_MS[attempt];
         const { overloaded } = error as { overloaded?: boolean };
-        if (wait === undefined || overloaded) throw error;
-        console.warn(`A project's Durable Object failed; trying again in ${wait} ms`, error);
+        if (wait === undefined || overloaded) {
+          console.error(`A project's Durable Object failed; giving up: ${describe(error)}`);
+          throw error;
+        }
+        console.warn(
+          `A project's Durable Object failed; trying again in ${wait} ms: ${describe(error)}`,
+        );
         await sleep(wait);
       }
     }

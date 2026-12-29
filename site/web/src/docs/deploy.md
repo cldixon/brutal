@@ -1,6 +1,6 @@
 ---
 
-title: Deploy
+title: Deploy your instance
 label: Deploy
 description: Deploy your own Brutal instance on Cloudflare, by hand or by handing this page to a coding agent.
 order: 2
