@@ -33,8 +33,8 @@ export const TOKENS = {
   // Rules
   "rule-hair": "1px",
 
-  // The wordmark's extrusion: its depth step (scales with its font size, 18 steps) and outline.
-  "extrude-step": "0.0075em",
+  // The wordmark's extrusion: its depth step (scales with its font size, 54 steps) and outline.
+  "extrude-step": "0.0025em",
   "extrude-stroke": "max(1.5px, 0.03em)",
 
   // Layout

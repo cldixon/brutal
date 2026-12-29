@@ -27,7 +27,7 @@
 
   --brutal-rule-hair: 1px;
 
-  --brutal-extrude-step: 0.0075em;
+  --brutal-extrude-step: 0.0025em;
   --brutal-extrude-stroke: max(1.5px, 0.03em);
 
   --brutal-measure: 42rem;
