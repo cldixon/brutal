@@ -1,5 +1,6 @@
 /** What e2e.ts and upgrade.ts share: named steps, and an instance's folder to run commands in. */
 import { $ } from "bun";
+import { reach as retried } from "../cli/context.ts";
 
 export async function step<T>(what: string, run: () => Promise<T>): Promise<T> {
   const at = Date.now();
@@ -45,12 +46,6 @@ export async function destroyed(brutal: Brutal, worker: string): Promise<boolean
   }
 }
 
-/** fetch, again while one of Cloudflare's servers doesn't know the new address yet (data.ts). */
-export async function reach(url: string, init: RequestInit = {}): Promise<Response> {
-  for (let attempt = 0; ; attempt++) {
-    const r = await fetch(url, init);
-    const unknown = r.status === 404 && (await r.clone().text()).includes("error code: 1042");
-    if (!unknown || attempt === 5) return r;
-    await Bun.sleep(2000);
-  }
-}
+/** fetch, again while one of Cloudflare's servers doesn't know the new address yet. */
+export const reach = (url: string, init?: RequestInit) =>
+  retried({ fetch, sleep: (ms) => Bun.sleep(ms) }, url, init);
