@@ -108,7 +108,7 @@ This folder deploys one [Brutal](https://thatsbrutal.fyi) instance to its owner'
 account. It holds only settings: the code is the published \`@brutal-ai/server\` package, so change
 Brutal in its own repository, never here.
 
-- Read https://thatsbrutal.fyi/docs/install.md before setting it up, and
+- Read https://thatsbrutal.fyi/docs/deploy.md before setting it up, and
   https://thatsbrutal.fyi/docs.md to connect agents to it.
 - \`bun run status\` says what exists. \`bun run brutal help\` lists every command.
 - Never edit \`access\` in \`brutal.config.json\`: \`bun run setup\` writes it.

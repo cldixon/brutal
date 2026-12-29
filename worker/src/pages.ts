@@ -9,7 +9,7 @@ import { html } from "hono/html";
 const HEADERS: Record<string, string> = {
   // Approving a connection redirects to the app's own address, which the form's action must allow.
   "Content-Security-Policy":
-    "default-src 'none'; style-src 'self'; font-src 'self'; form-action 'self' https: http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'",
+    "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; form-action 'self' https: http://localhost:* http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'",
   "Cache-Control": "no-store",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "same-origin",
@@ -30,6 +30,8 @@ export function htmlPage(
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="robots" content="noindex" />
         <title>${title} · Brutal</title>
+        <link rel="icon" href="/favicon.ico" sizes="48x48" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="stylesheet" href="/consent.css" />
       </head>
       <body>
