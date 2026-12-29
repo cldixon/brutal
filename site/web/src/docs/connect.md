@@ -12,6 +12,13 @@ report problems with it, see [Build it into your MCP server](/docs/mcp-servers).
 `https://brutal.example.com` stands for your instance's address below. The project page in the web
 app shows the same commands with your own.
 
+## The two servers
+
+- **Feedback**, at `/feedback/mcp`, is for the agents using your tools. Its one tool is
+  `report_feedback`.
+- **Review**, at `/review/mcp`, is for you and your coding agent. Its tools are `list_reports`,
+  `get_report`, `update_report` and `delete_report`.
+
 ## Claude: claude.ai, Desktop and mobile
 
 Settings → Connectors → Add custom connector, with one of:
