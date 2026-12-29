@@ -1,8 +1,10 @@
 import {
   AgentInput,
   type Context,
+  cutText,
   METADATA_LIMITS,
   type ReportInput,
+  TEXT_LIMITS,
   TOOL_DESCRIPTION,
   TOOL_NAME,
   TOOL_NOT_RECORDED,
@@ -480,19 +482,8 @@ type Loose = Record<string, unknown>;
 const loose = (value: unknown): Loose =>
   value !== null && typeof value === "object" ? (value as Loose) : {};
 
-/** The most characters each text field may have, as the schema says. */
-const FIELD_LIMITS: Record<string, number> = {
-  title: 100,
-  summary: 500,
-  details: 10_000,
-  tool_name: 200,
-  tool_input: 4000,
-  tool_output: 4000,
-};
-
-/** A string cut to `max` characters, the last an ellipsis; anything else as it is. */
 const cut = <T>(value: T, max: number): T | string =>
-  typeof value === "string" && value.length > max ? `${value.slice(0, max - 1)}…` : value;
+  typeof value === "string" ? cutText(value, max) : value;
 
 /**
  * A report with its text and metadata cut to the schema's limits: a title four characters too
@@ -501,7 +492,7 @@ const cut = <T>(value: T, max: number): T | string =>
 function fitted<T>(input: T): T {
   if (input === null || typeof input !== "object") return input;
   const out: Loose = { ...(input as Loose) };
-  for (const [field, max] of Object.entries(FIELD_LIMITS)) out[field] = cut(out[field], max);
+  for (const [field, max] of Object.entries(TEXT_LIMITS)) out[field] = cut(out[field], max);
   const metadata = loose(out.context).metadata;
   if (metadata) {
     out.context = {

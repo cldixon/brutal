@@ -56,7 +56,7 @@ works when the instance has a custom domain. If its address is on `workers.dev`,
 ## The ready-made tool
 
 ```sh
-bun add @brutal-ai/sdk    # or npm install, pnpm add; 0.6.0 or later
+bun add @brutal-ai/sdk    # or npm install, pnpm add; 0.6.2 or later
 ```
 
 It works with `@modelcontextprotocol/sdk` 1.23 or later, and with version 2,
@@ -271,7 +271,8 @@ Follow these rules, as the SDK does:
   new random UUID for each report. The same one sent again returns the first report, so nothing is
   stored twice.
 - **Log failures on your side**, or a wrong key goes unnoticed. Don't log the key.
-- **Cut long text** to the limits in [the report](#the-report), or the report is refused.
+- **Cut long text** to the limits in [the report](#the-report). An instance on 0.6.2 or later does it for
+  you; an earlier one refuses the report.
 
 In Python, with only the standard library:
 
@@ -326,7 +327,7 @@ The whole API is described in OpenAPI at `$BRUTAL_URL/v1/openapi.json`, for a cl
 | `impact`      |        | On the agent's task: `blocked`, `worked_around` or `minor`                                  |
 | `context`     |        | What your code adds, as [above](#what-else-to-attach). Never ask the agent for it           |
 
-The limits are in characters. These fields won't be renamed or removed; new optional ones may be added.
+The limits are in characters. Longer text is shortened, not refused. These fields won't be renamed or removed; new optional ones may be added.
 
 ## The wording
 
