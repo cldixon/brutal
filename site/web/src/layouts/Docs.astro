@@ -28,7 +28,7 @@ const next = docs[docs.indexOf(doc) + 1];
     <h1>{doc.title}</h1>
     <Fragment set:html={html} />
     {next && (
-      <a class="next" href={next.path}>
+      <a class="next brutal-block" href={next.path}>
         <span>Next</span>
         {next.title}
       </a>

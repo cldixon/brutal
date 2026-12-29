@@ -275,9 +275,8 @@ h2 {
 .docs .next {
   display: block;
   margin-top: var(--brutal-space-6);
+  margin-bottom: var(--brutal-space-4);
   padding: var(--brutal-space-3);
-  border: var(--brutal-rule-hair) solid var(--border);
-  border-radius: var(--radius);
   font-weight: 600;
   text-decoration: none;
 }
