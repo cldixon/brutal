@@ -10,6 +10,14 @@ import Base from "../layouts/Base.astro";
   <section class="hero">
     <h1 class="brutal-wordmark hero-mark">Brutal</h1>
     <p class="hero-line">You're building tools for agents.<br />They have feedback.</p>
+    <p class="hero-what">
+      Self-hosted feedback for your MCP servers and tools. Runs on your Cloudflare account.
+    </p>
+    <p class="hero-actions">
+      <a class="brutal-button" href="/docs/deploy">Deploy Brutal</a>
+      <a class="brutal-link" href="/docs">Docs</a>
+      <a class="brutal-link" href="https://github.com/cldixon/brutal">Source</a>
+    </p>
   </section>
 
   <p>
@@ -20,7 +28,7 @@ import Base from "../layouts/Base.astro";
   <p>
     Give an agent the <code>report_feedback</code> tool through MCP, the SDK or plain HTTP. You, or
     your coding agent, read and triage what it reports through a second MCP server it never
-    sees. It runs in your own Cloudflare account. <a href="/docs">How it works</a>.
+    sees.
   </p>
 
   <h2>What they say</h2>
@@ -44,5 +52,5 @@ import Base from "../layouts/Base.astro";
   <pre><code>Read https://thatsbrutal.fyi/docs/deploy.md and set up Brutal in my Cloudflare account.</code></pre>
   <p>Or do it yourself, with <a href="https://bun.sh">Bun</a> and a Cloudflare account:</p>
   <pre><code>bun create brutal-ai my-brutal</code></pre>
-  <a class="cta" href="/docs/deploy">Deploy Brutal</a>
+  <p><a href="/docs/deploy">The deploy guide</a> has every step.</p>
 </Base>

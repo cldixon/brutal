@@ -1,0 +1,48 @@
+/*
+ * Links that aren't in running text, for a surface without the Svelte components (the landing page).
+ * `.brutal-button` is the one main action, solid ink; `.brutal-link` is everything else: no box, and a
+ * line under it only when it's pointed at.
+ */
+.brutal-button,
+.brutal-link {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--brutal-target);
+  font-size: var(--brutal-text-sm);
+  font-weight: 500;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.brutal-button {
+  padding: 0 1.125rem;
+  border-radius: var(--radius);
+  background: var(--brutal-color-ink);
+  color: var(--brutal-color-paper);
+}
+.brutal-button:hover {
+  background: color-mix(in oklab, var(--brutal-color-ink) 82%, var(--brutal-color-paper));
+}
+.brutal-link {
+  color: var(--brutal-color-ink);
+  text-decoration: underline transparent 1.5px;
+  text-underline-offset: 0.375em;
+}
+.brutal-link:hover {
+  text-decoration-color: currentColor;
+}
+:is(.brutal-button, .brutal-link):focus-visible {
+  outline: 2px solid var(--brutal-color-ink);
+  outline-offset: 3px;
+}
+.brutal-link:focus-visible {
+  border-radius: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brutal-button,
+  .brutal-link {
+    transition:
+      background-color 120ms,
+      text-decoration-color 120ms;
+  }
+}

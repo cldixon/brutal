@@ -11,6 +11,8 @@ only its own layout.
 - `src/fonts.css`, `src/wordmark.css`: Archivo Black (OFL 1.1), self-hosted, and `.brutal-wordmark`.
 - `src/nav.css`: `.brutal-nav`, the grouped list of pages in a side panel (the docs, the instance's
   Settings).
+- `src/button.css`: `.brutal-button`, the one main action, and `.brutal-link`, every quieter one, for a
+  surface without the Svelte components (the landing page).
 - `src/prose.css`: `.brutal-prose`, long text for reading (the docs): headings, links, code with a
   copy button, tables.
 - `src/tailwind.css`: Tailwind with the palette as its colours, for a surface that uses the

@@ -1,15 +1,17 @@
 ---
 /**
- * Every page: links to the docs and the source, the page, a quiet footer. Pages other than the landing
- * page (whose hero is the wordmark) also get the wordmark, small, linking home. A docs page has its own
- * navigation (Docs.astro), so its header is the wordmark and the theme toggle, and the source link sits in its footer. It
- * follows the light or dark theme; the landing page is always light. The look comes from @brutal-ai/design; site.css only lays the pages out.
+ * Every page: a header with the wordmark, small, linking home, the page, and a quiet footer. The landing
+ * page has no header: its hero is the wordmark and the links. A docs page has its own navigation
+ * (Docs.astro), so its header has the theme toggle instead of links, and the source link sits in its
+ * footer. It follows the light or dark theme; the landing page is always light. The look comes from
+ * @brutal-ai/design; site.css only lays the pages out.
  */
 import { Moon, Sun, Terminal } from "@lucide/astro";
 import "@brutal-ai/design/tokens.css";
 import "@brutal-ai/design/palette.css";
 import "@brutal-ai/design/fonts.css";
 import "@brutal-ai/design/wordmark.css";
+import "@brutal-ai/design/button.css";
 import "@brutal-ai/design/nav.css";
 import "@brutal-ai/design/prose.css";
 import "../styles/site.css";
@@ -18,7 +20,7 @@ interface Props {
   title: string;
   description: string;
   noindex?: boolean;
-  /** Show the name in the header; the landing page leaves it to its hero. */
+  /** The header; the landing page has none, its hero has the name and the links. */
   brand?: boolean;
   /** A docs page: light or dark, no links in the header, the source in the footer. */
   docs?: boolean;
@@ -45,12 +47,13 @@ const SOURCE = "https://github.com/cldixon/brutal";
     {noindex && <meta name="robots" content="noindex" />}
   </head>
   <body class:list={{ docs }}>
+    {brand && (
     <header class="site-header">
-      {brand && <a class="brand brutal-wordmark" href="/">Brutal</a>}
+      <a class="brand brutal-wordmark" href="/">Brutal</a>
       {!docs && (
         <nav aria-label="Site">
-          <a href="/docs">Docs</a>
-          <a href={SOURCE}>Source</a>
+          <a class="brutal-link" href="/docs">Docs</a>
+          <a class="brutal-link" href={SOURCE}>Source</a>
         </nav>
       )}
       {docs && (
@@ -60,6 +63,7 @@ const SOURCE = "https://github.com/cldixon/brutal";
         </button>
       )}
     </header>
+    )}
     <main>
       <slot />
     </main>
