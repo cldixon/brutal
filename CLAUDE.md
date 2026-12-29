@@ -29,7 +29,7 @@ nothing for a hosted service (sign-up, waitlist, billing, an operator's portal).
   diagram is a markdown image of `/diagrams/x.svg`, drawn inline from `src/diagrams/` (a wide and a
   `-narrow` file). **`deploy.md` and `mcp-servers.md` are agent paths**, each complete by itself:
   change them in the same change as what they describe. Static; the scripts are the theme's and the
-  docs' menu and copy buttons (`Docs.astro`). The docs are light or dark, with a toggle, and look like
+  docs' menu and copy buttons (`Docs.astro`). The docs are light until the reader picks dark with the toggle, whatever the system says, and look like
   a developer tool's: the wordmark is their only display type. The landing page is always light.
 - **`@brutal-ai/design`** (`packages/design`, its README): the one design system for the site and
   the instance: tokens, the light and dark palette, the wordmark, the side panel's list (`nav.css`, for the
