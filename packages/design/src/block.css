@@ -1,6 +1,6 @@
 /*
  * The wordmark's shape for a box: a paper face with square corners, outlined in ink, and a solid ink
- * extrusion down and to the right, as deep as `.brutal-fist`'s. A link pressed goes down into it.
+ * extrusion down and to the right. A link pressed goes down into it.
  */
 .brutal-block {
   border: 2px solid var(--brutal-color-ink);
