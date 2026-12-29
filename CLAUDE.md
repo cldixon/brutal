@@ -115,7 +115,9 @@ the header is the one loud thing (the sign-in page aside). Pages: sign-in; the p
 with tabs at their own addresses (reports, connect, settings); a report. **Settings** is a dialog over any
 page, addressed by the hash (`#settings/github`), with a searchable, grouped sidebar: a new section is an
 entry in `GROUPS` in `settings/Settings.svelte` and its content; list only what does something. A setting
-is a `Row`: label and description left, control right. Confirmations go through `confirm()`
+is a `Row`: label and description left, control right. **Themes** (`theme.svelte.ts`): system,
+light or dark, kept in the browser as `.dark` on `<html>` (`public/theme.js` sets it before the first paint);
+Settings and all it opens are dark in either, by being put in `#dark-layer`. The Worker's own pages are light. Confirmations go through `confirm()`
 (`confirm.svelte.ts`), never the browser's. CSP `script-src 'self'; style-src 'self'` (`app/public/_headers`). Biome lints only
 `<script>` blocks of `.svelte` files, so its unused-variable and import rules are off there;
 `svelte-check` covers them. Import the schema's lists from `@brutal-ai/schema/constants` in the

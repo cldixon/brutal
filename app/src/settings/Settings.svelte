@@ -1,8 +1,10 @@
 <script lang="ts">
 import AppWindowIcon from "@lucide/svelte/icons/app-window";
 import KeyRoundIcon from "@lucide/svelte/icons/key-round";
+import PaletteIcon from "@lucide/svelte/icons/palette";
 import SearchIcon from "@lucide/svelte/icons/search";
 import SlidersIcon from "@lucide/svelte/icons/sliders-horizontal";
+import { BitsConfig } from "bits-ui";
 import * as Dialog from "$lib/components/ui/dialog/index.js";
 import { Input } from "$lib/components/ui/input/index.js";
 import Apps from "../access/Apps.svelte";
@@ -10,6 +12,7 @@ import Keys from "../access/Keys.svelte";
 import { api, type Me, message, type Project } from "../api";
 import BrandIcon from "../BrandIcon.svelte";
 import { navigate, route } from "../router.svelte";
+import Appearance from "./Appearance.svelte";
 import General from "./General.svelte";
 import Provider from "./Provider.svelte";
 
@@ -29,6 +32,7 @@ const GROUPS = [
         name: "General",
         find: "address version update release owner email sign out",
       },
+      { id: "appearance", name: "Appearance", find: "theme light dark system" },
     ],
   },
   {
@@ -87,6 +91,8 @@ $effect(() => {
 });
 </script>
 
+<!-- Dark in either theme, and so is what it opens (index.html). -->
+<BitsConfig defaultPortalTo="#dark-layer">
 <Dialog.Root bind:open={() => wanted !== null, (v) => { if (!v) close(); }}>
   <Dialog.Content class="flex h-[min(42rem,calc(100dvh-2rem))] flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl sm:flex-row">
     <div class="shrink-0 border-b bg-muted/40 p-3 sm:w-56 sm:border-r sm:border-b-0">
@@ -120,6 +126,7 @@ $effect(() => {
                     {#if s.id === "github" || s.id === "linear"}<BrandIcon name={s.id} />
                     {:else if s.id === "keys"}<KeyRoundIcon class="size-4" />
                     {:else if s.id === "apps"}<AppWindowIcon class="size-4" />
+                    {:else if s.id === "appearance"}<PaletteIcon class="size-4" />
                     {:else}<SlidersIcon class="size-4" />{/if}
                     {s.name}
                   </a>
@@ -137,6 +144,8 @@ $effect(() => {
       {#if error}<p class="text-destructive" role="alert">{error}</p>{/if}
       {#if section.id === "general"}
         <General {me} {signOut} />
+      {:else if section.id === "appearance"}
+        <Appearance />
       {:else if section.id === "keys"}
         {#if projects}<Keys {projects} heading={false} />{/if}
       {:else if section.id === "apps"}
@@ -148,3 +157,4 @@ $effect(() => {
     </div>
   </Dialog.Content>
 </Dialog.Root>
+</BitsConfig>

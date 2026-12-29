@@ -1,4 +1,5 @@
 <script lang="ts">
+import BookOpenIcon from "@lucide/svelte/icons/book-open";
 import SettingsIcon from "@lucide/svelte/icons/settings";
 import { Button } from "$lib/components/ui/button/index.js";
 import { api, type Me } from "./api";
@@ -39,7 +40,7 @@ const project = $derived(
     <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
       <a class="brutal-wordmark text-2xl" href="/">Brutal</a>
       <nav class="flex items-center gap-1">
-        <Button variant="ghost" href="https://thatsbrutal.fyi/docs" target="_blank" rel="noopener noreferrer">Docs</Button>
+        <Button variant="ghost" href="https://thatsbrutal.fyi/docs" target="_blank" rel="noopener noreferrer"><BookOpenIcon /> Docs</Button>
         {#if me}
           <Button variant="ghost" onclick={() => navigate(`${route.path}${route.query}#settings`)}><SettingsIcon /> Settings</Button>
         {:else if checked}
