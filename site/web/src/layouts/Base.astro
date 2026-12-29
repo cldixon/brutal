@@ -2,11 +2,11 @@
 /**
  * Every page: a header with the wordmark, small, linking home, the page, and a quiet footer. The landing
  * page has no header: its hero is the wordmark and the links. A docs page has its own navigation
- * (Docs.astro), so its header has the theme toggle instead of links, and the source link sits in its
- * footer. It is light until the reader picks dark; the landing page is always light. The look comes from
+ * (Docs.astro), so its header has two icons instead of links: the source and the theme toggle. It is light until the reader picks dark; the landing page is always light. The look comes from
  * @brutal-ai/design; site.css only lays the pages out.
  */
-import { Moon, Sun, Terminal } from "@lucide/astro";
+import { BRAND_ICONS } from "@brutal-ai/design/brand-icons";
+import { Moon, Sun } from "@lucide/astro";
 import "@brutal-ai/design/tokens.css";
 import "@brutal-ai/design/palette.css";
 import "@brutal-ai/design/fonts.css";
@@ -22,7 +22,7 @@ interface Props {
   noindex?: boolean;
   /** The header; the landing page has none, its hero has the name and the links. */
   brand?: boolean;
-  /** A docs page: light or dark, no links in the header, the source in the footer. */
+  /** A docs page: light or dark, icons in the header instead of links. */
   docs?: boolean;
   /** This page's address as markdown. */
   markdown?: string;
@@ -57,10 +57,17 @@ const SOURCE = "https://github.com/cldixon/brutal";
         </nav>
       )}
       {docs && (
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark">
-          <Sun class="sun" size={20} aria-hidden="true" />
-          <Moon class="moon" size={20} aria-hidden="true" />
-        </button>
+        <div class="header-icons">
+          <a class="icon-button" href={SOURCE} aria-label="Source on GitHub">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+              <path d={BRAND_ICONS.github} />
+            </svg>
+          </a>
+          <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark">
+            <Sun class="sun" size={20} aria-hidden="true" />
+            <Moon class="moon" size={20} aria-hidden="true" />
+          </button>
+        </div>
       )}
     </header>
     )}
@@ -68,13 +75,7 @@ const SOURCE = "https://github.com/cldixon/brutal";
       <slot />
     </main>
     <footer class="site-footer">
-      <span>Made with good intentions by <a href="https://bsky.app/profile/cldixon.com">@cldixon.com</a></span>
-      {docs && (
-        <a class="source" href={SOURCE}>
-          <Terminal size={18} aria-hidden="true" />
-          Source
-        </a>
-      )}
+      Made by <a href="https://bsky.app/profile/cldixon.com">@cldixon.com</a>
     </footer>
   </body>
 </html>

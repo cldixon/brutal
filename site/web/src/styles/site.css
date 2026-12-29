@@ -42,48 +42,45 @@ pre {
   font-size: var(--brutal-text-2xl);
   text-decoration: none;
 }
-/* A square icon button; it needs the script, so without one it isn't shown. */
-.theme-toggle {
+/* The last icon, not its box, meets the page's right edge. */
+.header-icons {
+  display: flex;
+  margin: 0 calc((1.25rem - var(--brutal-target)) / 2) 0 auto;
+}
+.icon-button {
   display: grid;
   place-items: center;
   width: var(--brutal-target);
   height: var(--brutal-target);
-  margin: 0 calc((1.25rem - var(--brutal-target)) / 2) 0 auto;
   padding: 0;
   border: 0;
   background: none;
   color: inherit;
   cursor: pointer;
 }
-.theme-toggle:hover {
+.icon-button:hover {
   background: var(--muted);
 }
-.theme-toggle:focus-visible {
+.icon-button:focus-visible {
   outline: 2px solid var(--brutal-color-ink);
 }
 html:not(.dark) .theme-toggle .sun,
 .dark .theme-toggle .moon {
   display: none;
 }
+/* The toggle needs the script. */
 @media (scripting: none) {
   .theme-toggle {
     display: none;
   }
 }
 .site-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--brutal-space-2) var(--brutal-space-3);
   margin-top: var(--brutal-space-6);
+  padding-top: var(--brutal-space-3);
+  border-top: var(--brutal-rule-hair) solid var(--border);
   color: var(--muted-foreground);
   font-size: var(--brutal-text-sm);
-}
-.source {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--brutal-space-2);
+  text-align: right;
 }
 
 h1,

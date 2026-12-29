@@ -9,6 +9,7 @@
     "./palette.css": "./src/palette.css",
     "./tailwind.css": "./src/tailwind.css",
     "./fonts.css": "./src/fonts.css",
+    "./brand-icons": "./src/brand-icons.ts",
     "./button.css": "./src/button.css",
     "./nav.css": "./src/nav.css",
     "./prose.css": "./src/prose.css",
