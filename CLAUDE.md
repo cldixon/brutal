@@ -23,12 +23,17 @@ nothing for a hosted service (sign-up, waitlist, billing, an operator's portal).
 - **`brutal-site`** (`site/`, its Astro project in `site/web/`, kept apart because cf switches to
   a framework build when it finds Astro in a folder): thatsbrutal.fyi, the landing page and docs.
   Docs are markdown in `site/web/src/docs/`, shown as pages and served raw (`/docs/deploy.md`, or
-  `Accept: text/markdown`); `/llms.txt` lists them. **`deploy.md` is the agent path**: change it in
-  the same change as the command it describes. Static; the one script is the
-  theme's. The docs are light or dark, with a toggle; the landing page is always light.
+  `Accept: text/markdown`); `/llms.txt` lists them. The left panel's sections and order are
+  `SECTIONS` in `site/web/src/docs.ts`; a page in none, or a docs link or anchor that leads nowhere,
+  fails the build. A heading that moves to another page leaves an `<a id="old-anchor">` behind. A
+  diagram is a markdown image of `/diagrams/x.svg`, drawn inline from `src/diagrams/` (a wide and a
+  `-narrow` file). **`deploy.md` and `mcp-servers.md` are agent paths**, each complete by itself:
+  change them in the same change as what they describe. Static; the scripts are the theme's and the
+  docs' menu and copy buttons (`Docs.astro`). The docs are light or dark, with a toggle, and look like
+  a developer tool's: the wordmark is their only display type. The landing page is always light.
 - **`@brutal-ai/design`** (`packages/design`, its README): the one design system for the site and
-  the instance: tokens, the light and dark palette, the wordmark, icons, `theme.js`, and the Svelte
-  components. A colour or a component that isn't a page's own goes there.
+  the instance: tokens, the light and dark palette, the wordmark, the side panel's list (`nav.css`, for the
+  docs and Settings), long text (`prose.css`), icons, `theme.js`, and the Svelte components. A colour or a component that isn't a page's own goes there.
 
 `cldixon/cldixon-brutal` is the owner's own instance (brutal.cldixon.dev). The old hosted
 app (code at commit `9b98a11`) was deleted in December 2026.
@@ -75,7 +80,7 @@ How an instance works:
   target. Tokens are sealed in D1 `integrations` with AES-GCM under the `INTEGRATIONS_KEY`
   secret, refreshed before expiry, and never sent to the browser. Secrets `GITHUB_APP_CLIENT_ID`,
   `GITHUB_APP_CLIENT_SECRET`, `GITHUB_APP_SLUG`, `LINEAR_CLIENT_ID`, `LINEAR_CLIENT_SECRET`
-  (`brutal secrets set`; steps in `site/web/src/docs/manage.md`); without them a provider is unavailable and its routes
+  (`brutal secrets set`; steps in `site/web/src/docs/integrations.md`); without them a provider is unavailable and its routes
   answer 503. Provider calls go through `Deps.providerFetch` (fake servers in tests). The issue
   body (`worker/src/issue-body.ts`, pure, for clustering to reuse) makes report text inert: no
   mentions, issue references, images or HTML, and fences it cannot close.

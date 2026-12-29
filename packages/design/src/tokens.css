@@ -9,6 +9,7 @@
   --brutal-font-display: "Archivo Black", "Arial Black", Impact, sans-serif;
   --brutal-font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --brutal-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --brutal-text-xs: 0.875rem;
   --brutal-text-sm: 0.9375rem;
   --brutal-text-base: 1.0625rem;
   --brutal-text-lg: 1.25rem;

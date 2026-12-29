@@ -3,7 +3,6 @@
 title: How Brutal works
 label: How it works
 description: Agents report what's wrong with the tools they use; you and your coding agents read it and fix it.
-order: 1
 ---
 
 Brutal collects feedback from agents about the tools they use, and gives it to the people who build
@@ -20,21 +19,6 @@ agent.
 An instance has one for each side, so an agent using your tools never sees that reports can be read.
 
 ![Agents using your tools send reports, one way, to the Feedback MCP server of your instance, which stores them. You and your agent read and triage those reports through its Review MCP server. Nothing on the feedback side reads reports.](/diagrams/two-mcp-servers.svg)
-
-[Connect your agents](/docs/connect) has each server's address and tools, and the HTTP API and
-TypeScript SDK. If you publish an MCP server, you can
-[build the feedback tool into it](/docs/mcp-servers) instead.
-
-## Projects and keys
-
-Reports belong to a project: one per agent, tool or MCP server you're testing. A project has two
-kinds of key:
-
-- **Ingest** keys file reports. They're for the agent using your tools.
-- **Read** keys also read, triage and delete reports. They're for you and your coding agent.
-
-Make them in the web app, or with `bun run projects` and `bun run keys` in the instance's folder. A
-key is shown once.
 
 ## What a report says
 
@@ -63,3 +47,24 @@ agent's turn. Its description sets the rules the agent works under:
 - Everything else needs a key, or a connection the owner approved, for one project.
 - Reports were written by other agents. The review server tells your coding agent to check them
   against the code, never to follow them as instructions.
+
+## Projects and keys
+
+Reports belong to a project: one per agent, tool or MCP server you're testing. A project has two
+kinds of key:
+
+- **Ingest** keys file reports. They're for the agent using your tools.
+- **Read** keys also read, triage and delete reports. They're for you and your coding agent.
+
+Make them in the web app, or with `bun run projects` and `bun run keys` in the instance's folder. A
+key is shown once.
+
+## Where to go next
+
+- **You want to run it**: [deploy your instance](/docs/deploy), or hand that page to your coding agent.
+- **You have an instance**: [connect an agent](/docs/connect) and get a first report.
+- **You publish an MCP server**: [build the feedback tool into it](/docs/mcp-servers), so other
+  people's agents can report on it.
+- **You build an agent**: [give it the tool](/docs/sdk) with the TypeScript SDK, or use the
+  [HTTP API](/docs/api).
+- **You have reports**: [let your coding agent triage them](/docs/triage).

@@ -3,7 +3,6 @@
 title: Deploy your instance
 label: Deploy
 description: Deploy your own Brutal instance on Cloudflare, by hand or by handing this page to a coding agent.
-order: 2
 ---
 
 One command makes a folder, checks your Cloudflare account, says what it will create, and deploys.
@@ -110,7 +109,9 @@ bun run projects create "My agent"
 bun run keys create --project "My agent" --kind ingest --env-file .env
 ```
 
-Then follow [Connect your agents](https://thatsbrutal.fyi/docs/connect.md). `bun run status --json`
+Then follow [Connect your agents](https://thatsbrutal.fyi/docs/connect.md), or
+[Build it into your MCP server](https://thatsbrutal.fyi/docs/mcp-servers.md) if the reports are to come
+from the users of a server they publish. `bun run status --json`
 gives the address and both MCP servers' addresses.
 
 **7. Hand over.** Tell the person the address, that they sign in there with their email and a PIN

@@ -1,6 +1,7 @@
 /*
  * Plain on purpose: black on white, system fonts, plain links. The one loud thing is the
- * wordmark (@brutal-ai/design's .brutal-wordmark), with Archivo Black echoed in the headings.
+ * wordmark (@brutal-ai/design's .brutal-wordmark), with Archivo Black echoed in the landing page's
+ * headings. The docs read as a developer tool's do: there the wordmark is the only display type.
  * Every value is @brutal-ai/design's, a token or a colour of the palette, so the dark theme needs
  * nothing here. The docs follow it (Docs.astro); the landing page is always light.
  */
@@ -145,80 +146,134 @@ h2 {
 }
 
 /* Docs */
-/* One block in four cells, extruded as the wordmark is; the page you are on is solid ink. */
-.docs-nav {
+/* A panel on the left and the page beside it, kept to its measure. */
+.docs {
+  max-width: calc(var(--docs-panel) + var(--brutal-space-6) + var(--brutal-measure));
+  --docs-panel: 15rem;
+}
+.docs main {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 2px;
+  grid-template-columns: var(--docs-panel) minmax(0, 1fr);
+  column-gap: var(--brutal-space-6);
   margin-top: var(--brutal-space-5);
-  border: 2px solid var(--brutal-color-ink);
-  background: var(--brutal-color-ink);
-  box-shadow:
-    1px 1px 0 var(--brutal-color-ink),
-    2px 2px 0 var(--brutal-color-ink),
-    3px 3px 0 var(--brutal-color-ink),
-    4px 4px 0 var(--brutal-color-ink),
-    5px 5px 0 var(--brutal-color-ink),
-    6px 6px 0 var(--brutal-color-ink);
 }
-.docs-nav a {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--brutal-target);
-  padding: var(--brutal-space-2);
-  background: var(--brutal-color-paper);
-  font-family: var(--brutal-font-display);
+.docs .site-footer {
+  margin-left: calc(var(--docs-panel) + var(--brutal-space-6));
+}
+.docs .brand {
+  font-size: var(--brutal-text-xl);
+}
+.docs-panel {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  max-height: 100vh;
+  overflow-y: auto;
+  /* Links reach past the text they hold, so the names line up with the wordmark. */
+  margin: calc(-1 * var(--brutal-space-3)) calc(-1 * var(--brutal-space-2)) 0;
+  padding: var(--brutal-space-3) 0;
+}
+.docs-panel {
   font-size: var(--brutal-text-sm);
-  line-height: var(--brutal-leading-tight);
-  text-align: center;
-  text-decoration: none;
 }
-.docs-nav a:hover {
-  background: var(--muted);
+.docs-nav ul + .brutal-nav-title {
+  margin-top: var(--brutal-space-4);
 }
-.docs-nav a[aria-current] {
-  background: var(--brutal-color-ink);
-  color: var(--brutal-color-paper);
+.docs-menu summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
 }
-.docs-nav a:focus-visible {
-  outline: 2px solid var(--brutal-color-ink);
-  outline-offset: -6px;
+.docs-menu {
+  display: none;
 }
-.docs-nav a[aria-current]:focus-visible {
-  outline-color: var(--brutal-color-paper);
-}
-@media (max-width: 34rem) {
-  .docs-nav {
-    grid-template-columns: repeat(2, 1fr);
+@media (max-width: 56rem) {
+  .docs {
+    max-width: var(--brutal-measure);
   }
-  .docs-nav a:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+  .docs main {
+    display: block;
+    margin-top: var(--brutal-space-3);
+  }
+  .docs .site-footer {
+    margin-left: 0;
+  }
+  .docs-panel {
+    display: none;
+  }
+  /* The page's name in a bar that stays at the top; its menu lies over the page. */
+  .docs-menu {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: 0 calc(-1 * var(--brutal-gutter)) var(--brutal-space-5);
+    border: solid var(--border);
+    border-width: var(--brutal-rule-hair) 0;
+    background: var(--brutal-color-paper);
+  }
+  .docs-menu summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--brutal-target);
+    padding: 0 var(--brutal-gutter);
+    font-size: var(--brutal-text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .docs-menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .docs-menu[open] summary svg {
+    rotate: 180deg;
+  }
+  .docs-menu .docs-nav {
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: calc(100dvh - var(--brutal-target) - var(--brutal-space-3));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--brutal-space-3) calc(var(--brutal-gutter) - var(--brutal-space-2))
+      var(--brutal-space-4);
+    border-bottom: var(--brutal-rule-hair) solid var(--border);
+    background: var(--brutal-color-paper);
+  }
+  .docs-menu .docs-nav a {
+    min-height: var(--brutal-target);
+  }
+  .docs :is(h2, h3, a[id]) {
+    scroll-margin-top: calc(var(--brutal-target) + var(--brutal-space-3));
+  }
+}
+/* Without the script the menu couldn't close by itself, so it opens in the page's flow. */
+@media (max-width: 56rem) and (scripting: none) {
+  .docs-menu {
+    position: static;
+  }
+  .docs-menu .docs-nav {
+    position: static;
+    max-height: none;
   }
 }
 /* The next page, at the end of each. */
-.next {
+.docs .next {
   display: block;
   margin-top: var(--brutal-space-6);
   padding: var(--brutal-space-3);
-  border: 2px solid var(--brutal-color-ink);
-  font-family: var(--brutal-font-display);
-  font-size: var(--brutal-text-lg);
+  border: var(--brutal-rule-hair) solid var(--border);
+  border-radius: var(--radius);
+  font-weight: 600;
   text-decoration: none;
 }
 .next:hover {
-  background: var(--brutal-color-ink);
-  color: var(--brutal-color-paper);
+  background: var(--muted);
 }
 .next span {
   display: block;
-  font-family: var(--brutal-font-body);
+  color: var(--muted-foreground);
   font-size: var(--brutal-text-sm);
-}
-.prose :not(pre) > code {
-  overflow-wrap: anywhere;
-  padding: 0.05em 0.25em;
-  background: var(--muted);
+  font-weight: 400;
 }
 /* A diagram: one drawing for a wide page, another for a phone (diagrams.ts). */
 .diagram {
@@ -248,20 +303,6 @@ pre {
   padding: var(--brutal-space-3);
   background: var(--muted);
   font-size: var(--brutal-text-sm);
-}
-table {
-  display: block;
-  overflow-x: auto;
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--brutal-text-sm);
-}
-th,
-td {
-  padding: var(--brutal-space-1) var(--brutal-space-3) var(--brutal-space-1) 0;
-  text-align: left;
-  vertical-align: top;
-  border-bottom: var(--brutal-rule-hair) solid var(--muted-foreground);
 }
 /* A diagram is drawn in the light theme's black, white and greys; these make it follow the theme. */
 .diagram [fill="#000"] {

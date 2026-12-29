@@ -1,6 +1,11 @@
 ---
+/**
+ * A docs page: the left panel and the page. On a phone the panel is a menu in a bar at the top.
+ */
+import { Check, ChevronDown, Copy } from "@lucide/astro";
 import { type Doc, docs } from "../docs";
 import Base from "./Base.astro";
+import DocsNav from "./DocsNav.astro";
 
 interface Props {
   doc: Doc;
@@ -11,10 +16,15 @@ const next = docs[docs.indexOf(doc) + 1];
 ---
 
 <Base title={`${doc.title} · Brutal`} description={doc.description} markdown={`${doc.path}.md`} docs>
-  <nav class="docs-nav" aria-label="Docs">
-    {docs.map((d) => <a href={d.path} aria-current={d.path === doc.path ? "page" : undefined}>{d.label}</a>)}
-  </nav>
-  <article class="prose">
+  <aside class="docs-panel"><DocsNav doc={doc} /></aside>
+  <details class="docs-menu">
+    <summary>
+      <span>{doc.label}</span>
+      <ChevronDown size={18} aria-hidden="true" />
+    </summary>
+    <DocsNav doc={doc} />
+  </details>
+  <article class="brutal-prose">
     <h1>{doc.title}</h1>
     <Fragment set:html={html} />
     {next && (
@@ -25,4 +35,47 @@ const next = docs[docs.indexOf(doc) + 1];
     )}
     <p class="muted">This page as <a href={`${doc.path}.md`}>markdown</a>, for your agent.</p>
   </article>
+  <template id="copy-button">
+    <button class="brutal-copy" type="button" aria-label="Copy">
+      <Copy class="copy" aria-hidden="true" />
+      <Check class="done" aria-hidden="true" />
+    </button>
+  </template>
 </Base>
+
+<script>
+  const copyButton = document.querySelector<HTMLTemplateElement>("#copy-button");
+  for (const pre of document.querySelectorAll(".brutal-prose pre")) {
+    const button = copyButton?.content.querySelector("button")?.cloneNode(true) as HTMLElement;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText((pre.textContent ?? "").trimEnd());
+        button.dataset.copied = "";
+        button.ariaLabel = "Copied";
+        setTimeout(() => {
+          delete button.dataset.copied;
+          button.ariaLabel = "Copy";
+        }, 1500);
+      } catch {
+        // No clipboard access: select it, so the person can.
+        getSelection()?.selectAllChildren(pre);
+      }
+    });
+    const box = document.createElement("div");
+    box.className = "brutal-code";
+    pre.replaceWith(box);
+    box.append(pre, button);
+  }
+
+  // The menu lies over the page, so it closes once it has been used.
+  const menu = document.querySelector<HTMLDetailsElement>(".docs-menu");
+  document.addEventListener("click", (e) => {
+    const target = e.target as Element;
+    if (menu && (!menu.contains(target) || target.closest("a"))) menu.open = false;
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!menu?.open || e.key !== "Escape") return;
+    menu.open = false;
+    menu.querySelector("summary")?.focus();
+  });
+</script>

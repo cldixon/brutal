@@ -109,10 +109,10 @@ $effect(() => {
           onkeydown={(e) => { const first = found[0]?.sections[0]; if (e.key === "Enter" && first) go(first.id); }}
         />
       </div>
-      <nav aria-label="Settings" class="flex gap-1 overflow-x-auto sm:mt-3 sm:block sm:space-y-4">
+      <nav aria-label="Settings" class="brutal-nav flex gap-1 overflow-x-auto sm:mt-3 sm:block sm:space-y-4">
         {#each found as g (g.name)}
           <div class="max-sm:contents">
-            <p class="mb-1 px-2 text-xs text-muted-foreground max-sm:hidden">{g.name}</p>
+            <p class="brutal-nav-title max-sm:hidden">{g.name}</p>
             <ul class="max-sm:flex max-sm:gap-1 sm:space-y-0.5">
               {#each g.sections as s (s.id)}
                 <!-- On a phone the sections are a strip: keep the current one in sight. -->
@@ -121,7 +121,7 @@ $effect(() => {
                     href={to(s.id)}
                     onclick={(e) => { e.preventDefault(); go(s.id); }}
                     aria-current={s.id === section.id ? "page" : undefined}
-                    class="flex h-8 items-center gap-2 rounded-md px-2 whitespace-nowrap outline-none hover:bg-foreground/5 focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-foreground/8 aria-[current=page]:font-medium"
+                    class="whitespace-nowrap"
                   >
                     {#if s.id === "github" || s.id === "linear"}<BrandIcon name={s.id} />
                     {:else if s.id === "keys"}<KeyRoundIcon class="size-4" />

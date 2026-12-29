@@ -13,6 +13,7 @@ export const TOKENS = {
   "font-display": '"Archivo Black", "Arial Black", Impact, sans-serif',
   "font-body": 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
   "font-mono": 'ui-monospace, "SF Mono", Menlo, Consolas, monospace',
+  "text-xs": "0.875rem",
   "text-sm": "0.9375rem",
   "text-base": "1.0625rem",
   "text-lg": "1.25rem",

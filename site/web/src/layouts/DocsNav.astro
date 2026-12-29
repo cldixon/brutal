@@ -1,0 +1,27 @@
+---
+/** The docs' navigation: every page by section, and the open page's own headings under it. */
+import { type Doc, sections } from "../docs";
+
+interface Props {
+  doc: Doc;
+}
+const { doc } = Astro.props;
+---
+
+<nav class="brutal-nav docs-nav" aria-label="Docs">
+  {sections.map((s) => (
+    <p class="brutal-nav-title">{s.title}</p>
+    <ul>
+      {s.pages.map((d) => (
+        <li>
+          <a href={d.path} aria-current={d.slug === doc.slug ? "page" : undefined}>{d.label}</a>
+          {d.slug === doc.slug && d.headings.length > 0 && (
+            <ul class="brutal-nav-within">
+              {d.headings.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  ))}
+</nav>

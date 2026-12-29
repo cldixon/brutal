@@ -4,6 +4,7 @@
  * header is the one loud thing.
  */
 @import "@brutal-ai/design/tailwind.css";
+@import "@brutal-ai/design/nav.css" layer(components);
 
 @layer base {
   * {

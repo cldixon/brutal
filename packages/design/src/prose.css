@@ -1,0 +1,108 @@
+/*
+ * Long text for reading, as a developer tool's docs set it: the body font throughout, quiet borders,
+ * code in a box with a button that copies it. Needs tokens.css and palette.css.
+ */
+.brutal-prose :is(h1, h2, h3) {
+  font-family: var(--brutal-font-body);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.brutal-prose h1 {
+  margin: 0 0 var(--brutal-space-3);
+  font-size: var(--brutal-text-xl);
+}
+.brutal-prose h2 {
+  margin: var(--brutal-space-5) 0 var(--brutal-space-2);
+  font-size: var(--brutal-text-lg);
+}
+.brutal-prose h3 {
+  margin: var(--brutal-space-4) 0 var(--brutal-space-2);
+  font-size: var(--brutal-text-base);
+}
+.brutal-prose a {
+  text-decoration-color: var(--muted-foreground);
+  text-underline-offset: 0.2em;
+}
+.brutal-prose a:hover {
+  text-decoration-color: currentColor;
+}
+.brutal-prose code {
+  overflow-wrap: anywhere;
+  padding: 0.05em 0.25em;
+  border-radius: calc(var(--radius) - 4px);
+  background: var(--muted);
+}
+.brutal-prose pre {
+  margin: var(--brutal-space-3) 0;
+  padding: var(--brutal-space-3);
+  border: var(--brutal-rule-hair) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--muted);
+  font-size: var(--brutal-text-xs);
+}
+.brutal-prose pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+/* A block of code and its copy button, which a script adds. */
+.brutal-code {
+  position: relative;
+  margin: var(--brutal-space-3) 0;
+}
+.brutal-code pre {
+  margin: 0;
+  padding-right: 3.25rem;
+}
+.brutal-copy {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  background: none;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.brutal-copy:hover {
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  color: inherit;
+}
+.brutal-copy:focus-visible {
+  outline: 2px solid var(--ring);
+}
+.brutal-copy svg {
+  width: 1rem;
+  height: 1rem;
+}
+.brutal-copy:not([data-copied]) .done,
+.brutal-copy[data-copied] .copy {
+  display: none;
+}
+.brutal-prose table {
+  display: block;
+  overflow-x: auto;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--brutal-text-sm);
+}
+.brutal-prose :is(th, td) {
+  padding: var(--brutal-space-2) var(--brutal-space-3) var(--brutal-space-2) 0;
+  border-bottom: var(--brutal-rule-hair) solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+/* A table's first column names things: a phone scrolls sideways rather than break them. */
+.brutal-prose td:first-child code {
+  overflow-wrap: break-word;
+}
+.brutal-prose th {
+  color: var(--muted-foreground);
+  font-weight: 500;
+}

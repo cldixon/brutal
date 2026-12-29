@@ -9,6 +9,8 @@
     "./palette.css": "./src/palette.css",
     "./tailwind.css": "./src/tailwind.css",
     "./fonts.css": "./src/fonts.css",
+    "./nav.css": "./src/nav.css",
+    "./prose.css": "./src/prose.css",
     "./wordmark.css": "./src/wordmark.css"
   },
   "scripts": {

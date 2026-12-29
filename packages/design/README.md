@@ -9,6 +9,10 @@ only its own layout.
 - `src/palette.css`: every other colour, light and `.dark`, under the names shadcn-svelte reads
   (`--background`, `--muted-foreground`, …). A surface never writes a colour of its own.
 - `src/fonts.css`, `src/wordmark.css`: Archivo Black (OFL 1.1), self-hosted, and `.brutal-wordmark`.
+- `src/nav.css`: `.brutal-nav`, the grouped list of pages in a side panel (the docs, the instance's
+  Settings).
+- `src/prose.css`: `.brutal-prose`, long text for reading (the docs): headings, links, code with a
+  copy button, tables.
 - `src/tailwind.css`: Tailwind with the palette as its colours, for a surface that uses the
   components.
 - `src/lib/`: the Svelte components, imported as `$lib/…` (an alias each app sets).

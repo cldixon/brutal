@@ -1,12 +1,14 @@
 ---
 
 title: Maintain over time
-label: Own
-description: Update, deploy on push, connect GitHub or Linear, and remove an instance.
-order: 4
+label: Maintain over time
+description: Update, deploy on push, move, and remove an instance.
 ---
 
 Run these in the instance's folder. `bun run brutal help` lists every command.
+
+<a id="issues-in-github-and-linear"></a>To file issues from reports, see
+[GitHub and Linear](/docs/integrations).
 
 ## See how it stands
 
@@ -56,43 +58,6 @@ name makes a new, empty instance instead.
 
 Until you delete them, unless you set one on the project's Settings tab: then reports older than that
 many days are deleted once a day.
-
-## Issues in GitHub and Linear
-
-Optional: with an app of your own registered at GitHub or Linear, a report's page gets a **Create
-issue** button. First make the key that encrypts the connections:
-
-```sh
-bun run secrets set INTEGRATIONS_KEY
-```
-
-**GitHub.** Settings → Developer settings → GitHub Apps → New GitHub App:
-
-- Callback URL: `https://brutal.example.com/api/integrations/github/callback`
-- Webhook: off
-- Repository permissions: Issues, Read and write. Nothing else
-
-Generate a client secret, install the app on the repositories you want, then set the three values.
-Each command asks for its value, or takes it from an environment variable of the same name:
-
-```sh
-bun run secrets set GITHUB_APP_CLIENT_ID
-bun run secrets set GITHUB_APP_CLIENT_SECRET
-bun run secrets set GITHUB_APP_SLUG
-```
-
-The slug is the last part of the app's address, `github.com/apps/<slug>`.
-
-**Linear.** Settings → API → OAuth applications → New, with the callback URL
-`https://brutal.example.com/api/integrations/linear/callback`:
-
-```sh
-bun run secrets set LINEAR_CLIENT_ID
-bun run secrets set LINEAR_CLIENT_SECRET
-```
-
-Then connect them in the web app, under Settings → GitHub or Linear, which also shows these steps with
-your own callback URLs and the secrets still missing.
 
 ## Run it on your machine
 
