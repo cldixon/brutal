@@ -134,7 +134,7 @@
     },
     "worker": {
       "name": "@brutal-ai/worker",
-      "version": "0.6.2",
+      "version": "0.6.3",
       "dependencies": {
         "@brutal-ai/schema": "workspace:*",
         "@cloudflare/workers-oauth-provider": "^1.2.4",

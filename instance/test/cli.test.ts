@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
-import { limiterNamespaces, resolveDeployment } from "../../worker/settings.ts";
+import { limiterNamespaces, resolveDeployment, VERSION_HEADER } from "../../worker/settings.ts";
 import { parseArgs } from "../cli/context.ts";
 import { withEnv } from "../cli/data.ts";
 import { main } from "../cli/main.ts";
@@ -181,21 +181,39 @@ describe("destroy", () => {
 });
 
 describe("deploy --check", () => {
-  /** An instance whose MCP servers answer properly only while `works(live version)`. */
-  async function served(works: (live: string) => boolean) {
+  /**
+   * An instance whose MCP servers answer properly only while `works(version)`. Which version
+   * answers is up to `answering`: the live one, unless a test says otherwise. Versions in
+   * `silent` don't say their id, as releases before 0.6.3 don't.
+   */
+  async function served(
+    works: (version: string) => boolean,
+    { answering, silent = [] }: { answering?: (live: string) => string; silent?: string[] } = {},
+  ) {
     const at = await ready();
-    const text = (said: string) =>
-      Response.json({ result: { content: [{ type: "text", text: said }] } });
+    const asked: string[] = [];
     at.ctx.fetch = async (url, init) => {
+      const version = answering?.(at.account.live) ?? at.account.live;
+      asked.push(version);
+      const headers: Record<string, string> = silent.includes(version)
+        ? {}
+        : { [VERSION_HEADER]: version };
       const key = new Headers(init?.headers).has("authorization");
-      if (!url.endsWith("/mcp")) return new Response("ok");
-      if (!key) return new Response(null, { status: 401 });
-      if (!works(at.account.live)) return new Response(null, { status: 500 });
-      return text('rep_1 "deleted": 1');
+      if (!url.endsWith("/mcp")) return new Response("ok", { headers });
+      if (!key) return new Response(null, { status: 401, headers });
+      if (!works(version)) return new Response(null, { status: 500 });
+      const content = [{ type: "text", text: 'rep_1 "deleted": 1' }];
+      return Response.json({ result: { content } }, { headers });
     };
     at.account.writes = [];
-    return at;
+    return { ...at, asked };
   }
+
+  /** Cloudflare still running the version before for the first `n` requests after a deploy. */
+  const lagging = (n: number) => {
+    let left = n;
+    return (live: string) => (live === "v2" && left-- > 0 ? "v1" : live);
+  };
 
   test("a server of Cloudflare's that doesn't know the address yet is asked again", async () => {
     const at = await served(() => true);
@@ -232,6 +250,63 @@ describe("deploy --check", () => {
     expect(at.account.writes).toEqual(["deploy", "deployments create"]);
     expect(at.account.live).toBe("v1");
     expect(at.said()).toContain("runs again, and works");
+  });
+
+  test("a broken build isn't kept because the version before still answered", async () => {
+    // Long enough for a whole test to pass on the version before; then from a release that
+    // doesn't say its version.
+    for (const silent of [[], ["v1"]]) {
+      const at = await served((v) => v !== "v2", { answering: lagging(35), silent });
+      expect(await main(["deploy", "--check"], at.ctx)).toBe(1);
+      expect(at.account.live).toBe("v1");
+      expect(at.said()).toContain("Waiting for Cloudflare");
+      expect(at.said()).toContain("runs again, and works");
+    }
+  });
+
+  test("a build too broken to say its version is found out at once", async () => {
+    const at = await served(() => true);
+    const { fetch } = at.ctx;
+    at.ctx.fetch = async (url, init) =>
+      at.account.live === "v2" ? new Response("broken", { status: 500 }) : fetch(url, init);
+    // test() waits by the clock for the instance to answer, so its clock is moved on.
+    const now = Date.now;
+    let ahead = 0;
+    Date.now = () => now() + ahead;
+    at.ctx.sleep = async (ms) => {
+      ahead += ms;
+    };
+    try {
+      const from = Date.now();
+      expect(await main(["deploy", "--check"], at.ctx)).toBe(1);
+      expect(Date.now() - from).toBeLessThan(90_000);
+    } finally {
+      Date.now = now;
+    }
+    expect(at.account.live).toBe("v1");
+    expect(at.said()).not.toContain("Waiting for Cloudflare");
+  });
+
+  test("a working build is kept once it is the one that answers", async () => {
+    const at = await served(() => true, { answering: lagging(35), silent: ["v1"] });
+    expect(await main(["deploy", "--check"], at.ctx)).toBe(0);
+    expect(at.account.live).toBe("v2");
+    expect(at.asked.at(-1)).toBe("v2");
+  });
+
+  test("a test that the version before answered part of doesn't count", async () => {
+    // Three answers of the new version, then every other one from the old.
+    let n = 0;
+    const answering = (live: string) => (live === "v2" && ++n > 3 && n < 40 && n % 2 ? "v1" : live);
+    const at = await served(() => true, { answering });
+    expect(await main(["deploy", "--check"], at.ctx)).toBe(0);
+    expect(at.said()).toContain("it doesn't count");
+  });
+
+  test("a new version that never answers is not kept", async () => {
+    const at = await served(() => true, { answering: lagging(Number.POSITIVE_INFINITY) });
+    expect(await main(["deploy", "--check"], at.ctx)).toBe(1);
+    expect(at.account.live).toBe("v1");
   });
 
   test("a deploy that never went live leaves everything as it was", async () => {

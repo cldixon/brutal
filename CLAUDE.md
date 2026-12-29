@@ -173,7 +173,8 @@ app, so zod stays out of the bundle.
   e2e's own instances aside.
 - **An owner's updates**: the folder has `.github/dependabot.yml` (only `@brutal-ai/server`) and a
   workflow running `brutal deploy --check` (`instance/cli/checked.ts`): deploy, `brutal test`, and
-  on failure the earlier version back. Only code goes back, so migrations must keep working with the
+  on failure the earlier version back. Some of Cloudflare's servers run the earlier version for a while,
+  so every response names its version (`VERSION_HEADER`) and only a test the new one answered counts. Only code goes back, so migrations must keep working with the
   previous release. `matchTools` (`context.ts`) installs the cf and wrangler in the package's
   `peerDependencies` before a deploy: cf runs only a wrangler the owner's `package.json` names.
 - `@brutal-ai/schema`, `@brutal-ai/sdk`, `@brutal-ai/server` and `create-brutal-ai` are released

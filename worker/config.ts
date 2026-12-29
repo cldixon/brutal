@@ -78,6 +78,8 @@ export function workerConfig(d: Deployment, { local, entrypoint, repo = "" }: Bu
         namespace: d.limiters.conversation,
         simple: { limit: REPORTS_PER_CONVERSATION, period: LIMIT_PERIOD },
       }),
+      // Which version answers: sent with every response, for `deploy --check` (src/worker.ts).
+      VERSION: bindings.versionMetadata(),
       ACCESS_TEAM: bindings.text(d.access?.team ?? ""),
       ACCESS_AUD: bindings.text(d.access?.aud ?? ""),
       // Where the update notice finds Dependabot's pull requests (src/updates.ts).

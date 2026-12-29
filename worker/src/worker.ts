@@ -3,6 +3,7 @@ import {
   type OAuthAuthorizationServerOptions,
   OAuthResourceServer,
 } from "@cloudflare/workers-oauth-provider";
+import { VERSION_HEADER } from "../settings";
 import { findKey, type Key, migrated, ownedProject } from "./accounts";
 import { type Bindings, createApp, type Deps, defaultDeps } from "./app";
 import { overFilingLimit } from "./limits";
@@ -137,7 +138,7 @@ export function createWorker(overrides: Partial<Deps> = {}) {
     return front;
   };
 
-  return {
+  const handler = {
     async fetch(request: Request, env: Bindings, ctx: ExecutionContext): Promise<Response> {
       const url = new URL(request.url);
       // Only https (or a loopback host in dev) is an origin: the OAuth metadata and cookies need it.
@@ -158,6 +159,17 @@ export function createWorker(overrides: Partial<Deps> = {}) {
       const scoped = Object.create(env) as Bindings;
       scoped.OAUTH_PROVIDER = front.auth.getOAuthApi(env);
       return app.fetch(request, scoped, ctx);
+    },
+  };
+
+  return {
+    async fetch(request: Request, env: Bindings, ctx: ExecutionContext): Promise<Response> {
+      const answer = await handler.fetch(request, env, ctx);
+      if (!env.VERSION?.id) return answer;
+      // A copy, since a redirect's headers are immutable.
+      const response = new Response(answer.body, answer);
+      response.headers.set(VERSION_HEADER, env.VERSION.id);
+      return response;
     },
   };
 }

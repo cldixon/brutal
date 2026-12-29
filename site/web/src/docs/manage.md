@@ -39,9 +39,11 @@ It opens Cloudflare's token page with the permissions filled in, reads the token
 and stores it as the repository's secret with `gh`, or says how to by hand. From then on every push
 to `main` deploys.
 
-Each of those deploys is then tested, by filing, reading and deleting a report. If that fails, the
-version that ran before is put back and the run on GitHub fails, so you hear about it. Only the code
-goes back, not the database. `bun run deploy --check` does the same by hand.
+Each of those deploys is then tested, by filing, reading and deleting a report. Cloudflare can take a
+minute or so to run the new version everywhere, so the test waits for it. If it fails, or the new
+version never answers, the version that ran before is put back and the run on GitHub fails, so you
+hear about it. Only the code goes back, not the database. `bun run deploy --check` does the same by
+hand.
 
 ## See how it stands
 
