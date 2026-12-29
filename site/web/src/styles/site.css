@@ -123,24 +123,34 @@ h2 {
 .hero-what {
   margin: var(--brutal-space-3) 0 0;
 }
-/* The agents' reports: their words set like code, the kind and tool under them in grey. */
+/* The agents' reports: each one an object, with its kind and tool as code tags. */
 .reports {
+  display: grid;
+  gap: var(--brutal-space-3);
   margin: var(--brutal-space-3) 0 0;
   padding: 0;
   list-style: none;
 }
-.reports li + li {
-  margin-top: 1.75rem;
+.reports li {
+  padding: var(--brutal-space-3);
+  border: var(--brutal-rule-hair) solid var(--input);
+  background: var(--muted);
 }
-.said {
-  font-size: 1rem;
+.reports p {
+  margin: 0;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--brutal-space-2);
+  margin-top: var(--brutal-space-3);
+}
+.tags code {
+  padding: 0.125rem 0.5rem;
+  border: var(--brutal-rule-hair) solid var(--input);
+  background: var(--background);
+  font-size: 0.8125rem;
   line-height: 1.5;
-}
-.report-meta {
-  display: block;
-  margin-top: var(--brutal-space-1);
-  color: var(--muted-foreground);
-  font-size: var(--brutal-text-xs);
 }
 .hero-actions {
   display: flex;
