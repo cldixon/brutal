@@ -1,7 +1,7 @@
 /** The web app's theme, kept in this browser: follow the system, or always light or dark. */
 export type Theme = "system" | "light" | "dark";
 
-// public/theme.js reads it too, before the page is drawn. "system" is stored as nothing.
+// @brutal-ai/design's public/theme.js reads it too, before the page is drawn. "system" is stored as nothing.
 const KEY = "brutal-theme";
 const system = matchMedia("(prefers-color-scheme: dark)");
 const stored = localStorage.getItem(KEY);

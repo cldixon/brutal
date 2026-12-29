@@ -1,10 +1,10 @@
 <script lang="ts">
 import CheckIcon from "@lucide/svelte/icons/check";
 import LoaderIcon from "@lucide/svelte/icons/loader-circle";
+import Copy from "$lib/components/Copy.svelte";
 import { Button } from "$lib/components/ui/button/index.js";
 import * as Tabs from "$lib/components/ui/tabs/index.js";
 import { api, type KeyInfo, message, type Project, type Report } from "../api";
-import Copy from "../Copy.svelte";
 
 /** Connects an agent to a project, and watches for its first report. */
 let { project }: { project: Project } = $props();

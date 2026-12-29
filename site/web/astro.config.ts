@@ -1,10 +1,10 @@
 import { defineConfig } from "astro/config";
 
 // A static site: every page is pre-rendered into dist/, which the brutal-site Worker serves
-// (../worker.ts). No adapter, no server rendering, no scripts.
+// (../worker.ts). No adapter, no server rendering; the one script is /theme.js.
 export default defineConfig({
-  // The icons, at the root: /favicon.svg, /favicon.ico, /apple-touch-icon.png.
-  publicDir: "../../packages/design/icons",
+  // The icons and the theme script, at the root: /favicon.svg, /theme.js.
+  publicDir: "../../packages/design/public",
   trailingSlash: "never",
   // Highlighting would write inline styles, which the CSP (site/worker.ts) refuses.
   markdown: { syntaxHighlight: false },

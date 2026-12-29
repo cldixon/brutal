@@ -24,11 +24,11 @@ nothing for a hosted service (sign-up, waitlist, billing, an operator's portal).
   a framework build when it finds Astro in a folder): thatsbrutal.fyi, the landing page and docs.
   Docs are markdown in `site/web/src/docs/`, shown as pages and served raw (`/docs/deploy.md`, or
   `Accept: text/markdown`); `/llms.txt` lists them. **`deploy.md` is the agent path**: change it in
-  the same change as the command it describes. Static, no script. Its look is `@brutal-ai/design`
-  (`packages/design`): the design tokens (`tokens.ts` and `tokens.css`, kept equal by a test),
-  Archivo Black self-hosted, `.brutal-wordmark` and the icons (`icons/`, the wordmark's B; both
-  builds copy them to the root). The instance's pages use the wordmark
-  in their header, and the sign-in page the whole look.
+  the same change as the command it describes. Static; the one script is the
+  theme's. The docs are light or dark, with a toggle; the landing page is always light.
+- **`@brutal-ai/design`** (`packages/design`, its README): the one design system for the site and
+  the instance: tokens, the light and dark palette, the wordmark, icons, `theme.js`, and the Svelte
+  components. A colour or a component that isn't a page's own goes there.
 
 `cldixon/cldixon-brutal` is the owner's own instance (brutal.cldixon.dev). The old hosted
 app (code at commit `9b98a11`) was deleted in December 2026.
@@ -119,9 +119,9 @@ Durable Object RPC can't carry objects without a prototype (Hono's `c.req.query(
 ## Web app
 
 `app/`: Svelte 5 with runes, Vite, no SvelteKit; a tiny router (`router.svelte.ts`). The components are
-**shadcn-svelte's** (Nova style, on Bits UI and Tailwind 4), copied into `app/src/lib/components/ui` and
-kept as they come (alert dialogs alone sit a layer higher, to open over Settings). Add one with
-`bunx shadcn-svelte add <name>` in `app/` (needs www.shadcn-svelte.com). Icons are Lucide's; brand marks
+**shadcn-svelte's** (Nova style, on Bits UI and Tailwind 4), copied into `packages/design/src/lib/components/ui`
+(`$lib` in the app) and kept as they come (alert dialogs alone sit a layer higher, to open over Settings). Add one with
+`bunx shadcn-svelte add <name>` in `packages/design/` (needs www.shadcn-svelte.com). Icons are Lucide's; brand marks
 are Simple Icons' (`BrandIcon.svelte`). **It is an admin console, not a landing page**: no pitch, no
 display type, no heavy borders or shadows; tables, short labels, one-line empty states. The wordmark in
 the header is the one loud thing (the sign-in page aside). Pages: sign-in; the projects table; a project
@@ -129,7 +129,7 @@ with tabs at their own addresses (reports, connect, settings); a report. **Setti
 page, addressed by the hash (`#settings/github`), with a searchable, grouped sidebar: a new section is an
 entry in `GROUPS` in `settings/Settings.svelte` and its content; list only what does something. A setting
 is a `Row`: label and description left, control right. **Themes** (`theme.svelte.ts`): system,
-light or dark, kept in the browser as `.dark` on `<html>` (`public/theme.js` sets it before the first paint);
+light or dark, kept in the browser as `.dark` on `<html>` (the design package's `public/theme.js` sets it before the first paint);
 Settings and all it opens are dark in either, by being put in `#dark-layer`. The Worker's own pages are light. Confirmations go through `confirm()`
 (`confirm.svelte.ts`), never the browser's. CSP `script-src 'self'; style-src 'self'` (`app/public/_headers`). Biome lints only
 `<script>` blocks of `.svelte` files, so its unused-variable and import rules are off there;

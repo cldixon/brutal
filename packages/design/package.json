@@ -2,22 +2,36 @@
   "name": "@brutal-ai/design",
   "private": true,
   "type": "module",
-  "description": "Brutal's design tokens and its one typeface, shared by every surface: the site, and in time the app, the consent page and the portal.",
+  "description": "Brutal's one design system: tokens, the light and dark palette, the theme script, the wordmark, icons and components. The site and the instance both use it.",
   "exports": {
     ".": "./src/tokens.ts",
     "./tokens.css": "./src/tokens.css",
+    "./palette.css": "./src/palette.css",
+    "./tailwind.css": "./src/tailwind.css",
     "./fonts.css": "./src/fonts.css",
-    "./wordmark.css": "./src/wordmark.css",
-    "./icons/*": "./icons/*"
+    "./wordmark.css": "./src/wordmark.css"
   },
   "scripts": {
-    "typecheck": "tsc -p ."
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
   },
   "dependencies": {
-    "@fontsource/archivo-black": "^5.2.0"
+    "@fontsource/archivo-black": "^5.2.0",
+    "@lucide/svelte": "^1.96.0",
+    "bits-ui": "^2.24.4",
+    "clsx": "^2.1.1",
+    "shadcn-svelte": "^1.8.2",
+    "simple-icons": "^16.42.0",
+    "svelte": "^5.57.2",
+    "tailwind-merge": "^3.7.3",
+    "tailwind-variants": "^3.3.0",
+    "tailwindcss": "^4.3.5",
+    "tw-animate-css": "^1.5.0"
   },
   "devDependencies": {
+    "@internationalized/date": "^3.12.0",
     "@types/bun": "^1.3.0",
-    "typescript": "^5.9.3"
+    "svelte-check": "^4.7.7",
+    "typescript": "^5.9.3",
+    "vite": "^8.3.2"
   }
 }

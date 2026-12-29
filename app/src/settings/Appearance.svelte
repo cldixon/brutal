@@ -2,8 +2,8 @@
 import MonitorIcon from "@lucide/svelte/icons/monitor";
 import MoonIcon from "@lucide/svelte/icons/moon";
 import SunIcon from "@lucide/svelte/icons/sun";
+import Row from "$lib/components/Row.svelte";
 import * as ToggleGroup from "$lib/components/ui/toggle-group/index.js";
-import Row from "../Row.svelte";
 import { setTheme, type Theme, theme } from "../theme.svelte";
 </script>
 
