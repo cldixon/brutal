@@ -30,6 +30,7 @@ import { fromThisSite } from "./pages";
 import { type ProjectStub, projectReports } from "./project-client";
 import { type ProjectReports, RETENTION_DAYS, validRetention } from "./reports";
 import { accessApp, registerSignIn } from "./signin";
+import { checkUpdate } from "./updates";
 
 export interface Bindings extends LimiterBindings {
   /** Accounts: the owner, sessions, projects, keys (src/accounts.ts). */
@@ -44,6 +45,8 @@ export interface Bindings extends LimiterBindings {
    */
   ACCESS_TEAM?: string;
   ACCESS_AUD?: string;
+  /** The owner's GitHub repository (`owner/name`), or "" (src/updates.ts). */
+  GITHUB_REPO?: string;
   /** Local dev: sign in without Access, on loopback hosts only. */
   DEV_SIGNIN?: string;
   /** OAuth clients and grants (worker.ts, oauth.ts). */
@@ -71,7 +74,7 @@ export interface Deps {
   reports(env: Bindings, projectId: string): ProjectReports;
   /** The Access team's signing keys: fetched in production, a test key in tests. */
   accessKeys: KeySource;
-  /** Calls GitHub and Linear (src/integrations.ts): fetch in production, fake servers in tests. */
+  /** Calls GitHub, Linear (src/integrations.ts) and npm (src/updates.ts): fetch in production, fake servers in tests. */
   providerFetch(env: Bindings): Fetch;
 }
 
@@ -214,6 +217,10 @@ export function createApp(overrides: Partial<Deps> = {}) {
   });
 
   app.get("/api/me", session, (c) => c.json({ email: c.var.user.email, version }));
+
+  app.get("/api/update", session, async (c) =>
+    c.json(await checkUpdate(deps.providerFetch(c.env), c.env.GITHUB_REPO)),
+  );
 
   // Each with a summary of its reports, for the projects table; null if its object can't answer.
   app.get("/api/projects", session, async (c) => {

@@ -2,7 +2,7 @@
 import BookOpenIcon from "@lucide/svelte/icons/book-open";
 import SettingsIcon from "@lucide/svelte/icons/settings";
 import { Button } from "$lib/components/ui/button/index.js";
-import { api, type Me } from "./api";
+import { api, type Me, type Update } from "./api";
 import Confirm from "./Confirm.svelte";
 import ProjectPage from "./pages/Project.svelte";
 import Projects from "./pages/Projects.svelte";
@@ -13,10 +13,13 @@ import Settings from "./settings/Settings.svelte";
 
 let me = $state<Me | null>(null);
 let checked = $state(false);
+let update = $state<Update | null>(null);
 
 async function refreshMe() {
   me = await api<Me>("/me").catch(() => null);
   checked = true;
+  // Only a notice: when it can't be told, nothing is said.
+  if (me) update = await api<Update>("/update").catch(() => null);
 }
 refreshMe();
 
@@ -42,7 +45,8 @@ const project = $derived(
       <nav class="flex items-center gap-1">
         <Button variant="ghost" href="https://thatsbrutal.fyi/docs" target="_blank" rel="noopener noreferrer"><BookOpenIcon /> Docs</Button>
         {#if me}
-          <Button variant="ghost" onclick={() => navigate(`${route.path}${route.query}#settings`)}><SettingsIcon /> Settings</Button>
+          <Button variant="ghost" onclick={() => navigate(`${route.path}${route.query}#settings`)}><SettingsIcon /> Settings
+            {#if update?.available}<span class="size-2 rounded-full bg-blue-500"></span><span class="sr-only">(update available)</span>{/if}</Button>
         {:else if checked}
           <Button href="/sign-in">Sign in</Button>
         {/if}
@@ -68,5 +72,5 @@ const project = $derived(
   {/if}
 </main>
 
-{#if me}<Settings {me} {signOut} />{/if}
+{#if me}<Settings {me} {update} {signOut} />{/if}
 <Confirm />
