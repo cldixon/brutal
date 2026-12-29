@@ -105,9 +105,17 @@ Durable Object RPC can't carry objects without a prototype (Hono's `c.req.query(
 
 ## Web app
 
-`app/`: Svelte 5 with runes, Vite, no SvelteKit; a tiny router (`router.svelte.ts`). Minimal on
-purpose: black on white, system fonts, plain links, under `@brutal-ai/design`'s wordmark. Pages: sign-in, projects, a project (reports with filters, keys, how to connect), a report (triage, recorded tool
-calls, context). CSP `script-src 'self'; style-src 'self'` (`app/public/_headers`). Biome lints only
+`app/`: Svelte 5 with runes, Vite, no SvelteKit; a tiny router (`router.svelte.ts`). The components are
+**shadcn-svelte's** (Lyra style, on Bits UI and Tailwind 4), copied into `app/src/lib/components/ui` and
+fitted to Brutal: black on white, square corners, 2px rules, Archivo Black headings, the `extrude`
+utility (the wordmark's shadow) on dialogs and menus. Add one with `bunx shadcn-svelte add <name>` in
+`app/` (needs www.shadcn-svelte.com), then fit it the same way; don't overwrite the ones there. Icons are
+Lucide's; brand marks are Simple Icons' (`BrandIcon.svelte`). `app.css` maps shadcn's variables onto
+`@brutal-ai/design`'s tokens. Pages: sign-in; projects (`FirstProject.svelte` when there are none); a
+project with tabs at their own addresses (reports, connect, access, retention); a report. **Settings** is a
+panel over any page, addressed by the hash (`#settings/integrations`): a new section is an entry in
+`SECTIONS` in `settings/Settings.svelte` and a component. Confirmations go through `confirm()`
+(`confirm.svelte.ts`), never the browser's. CSP `script-src 'self'; style-src 'self'` (`app/public/_headers`). Biome lints only
 `<script>` blocks of `.svelte` files, so its unused-variable and import rules are off there;
 `svelte-check` covers them. Import the schema's lists from `@brutal-ai/schema/constants` in the
 app, so zod stays out of the bundle.

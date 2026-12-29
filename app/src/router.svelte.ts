@@ -1,19 +1,25 @@
 /** A tiny router: the path in a rune, pushState for links within the app. */
-export const route = $state({ path: location.pathname, query: location.search });
+export const route = $state({
+  path: location.pathname,
+  query: location.search,
+  hash: location.hash,
+});
 
-export function navigate(to: string, replace = false) {
-  if (replace) history.replaceState(null, "", to);
-  else history.pushState(null, "", to);
-  const url = new URL(to, location.origin);
-  route.path = url.pathname;
-  route.query = url.search;
-  window.scrollTo(0, 0);
-}
-
-window.addEventListener("popstate", () => {
+function sync() {
   route.path = location.pathname;
   route.query = location.search;
-});
+  route.hash = location.hash;
+}
+
+export function navigate(to: string, replace = false) {
+  const samePage = new URL(to, location.href).pathname === location.pathname;
+  if (replace) history.replaceState(null, "", to);
+  else history.pushState(null, "", to);
+  sync();
+  if (!samePage) window.scrollTo(0, 0);
+}
+
+window.addEventListener("popstate", sync);
 
 // Same-site links move within the app instead of reloading it.
 window.addEventListener("click", (event) => {
@@ -24,7 +30,7 @@ window.addEventListener("click", (event) => {
   // Sign-in is the Worker's page, behind Cloudflare Access: it loads as a page, not an app route.
   if (url.origin !== location.origin || url.pathname === "/sign-in/access") return;
   event.preventDefault();
-  navigate(url.pathname + url.search);
+  navigate(url.pathname + url.search + url.hash);
 });
 
 /** The parts of a path that match a pattern such as /projects/:id, or null. */

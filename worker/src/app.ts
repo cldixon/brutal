@@ -4,6 +4,7 @@ import { type Context, Hono } from "hono";
 import { deleteCookie, getCookie } from "hono/cookie";
 import { createMiddleware } from "hono/factory";
 import { z } from "zod";
+import { version } from "../package.json";
 import { accessLogoutUrl, fetchedKeys, type KeySource } from "./access";
 import {
   bearer,
@@ -212,7 +213,7 @@ export function createApp(overrides: Partial<Deps> = {}) {
     await next();
   });
 
-  app.get("/api/me", session, (c) => c.json({ email: c.var.user.email }));
+  app.get("/api/me", session, (c) => c.json({ email: c.var.user.email, version }));
 
   app.get("/api/projects", session, async (c) =>
     c.json({ projects: await listProjects(c.var.db, c.var.user.id) }),

@@ -7,7 +7,7 @@
 @import "@brutal-ai/design/wordmark.css";
 
 :root {
-  color: #111;
+  color: #000;
   background: #fff;
   font:
     15px / 1.5 system-ui,
@@ -29,17 +29,20 @@ main {
   font-size: 2.25rem;
 }
 h1 {
-  font-size: 1.4rem;
+  font-family: var(--brutal-font-display);
+  font-weight: 400;
+  line-height: 1.2;
+  font-size: 1.75rem;
   margin: 1.5rem 0 0.5rem;
 }
 .muted {
-  color: #666;
+  color: #555;
 }
 .error {
   color: #b00;
 }
 fieldset {
-  border: 1px solid #ddd;
+  border: 2px solid #000;
   margin: 1rem 0;
   padding: 0.75rem 1rem;
 }
@@ -54,8 +57,9 @@ label {
 input,
 button {
   font: inherit;
-  padding: 0.3rem 0.6rem;
-  border: 1px solid #111;
+  padding: 0.45rem 0.9rem;
+  font-weight: 600;
+  border: 2px solid #000;
   border-radius: 0;
   background: #fff;
   color: #111;
@@ -67,7 +71,7 @@ button {
   cursor: pointer;
 }
 button.primary {
-  background: #111;
+  background: #000;
   color: #fff;
 }
 .row {

@@ -1,12 +1,10 @@
 <script lang="ts">
+import { Button } from "$lib/components/ui/button/index.js";
+import { Label } from "$lib/components/ui/label/index.js";
+import * as Select from "$lib/components/ui/select/index.js";
 import { api, type Report } from "./api";
-import {
-  connectUrl,
-  type Integration,
-  loadIntegrations,
-  type ProviderInfo,
-  type Target,
-} from "./integrations";
+import { type Integration, loadIntegrations, type ProviderInfo, type Target } from "./integrations";
+import { navigate } from "./router.svelte";
 
 let {
   projectId,
@@ -77,38 +75,34 @@ const current = $derived(integrations.find((i) => i.id === integration));
 const install = $derived(
   current?.provider === "github" ? providers.find((p) => p.id === "github")?.install_url : null,
 );
-const unconnected = $derived(
-  providers.filter((p) => p.available && !integrations.some((i) => i.provider === p.id)),
-);
+const label = (i: Integration) => `${nameOf(i.provider)} · ${i.account}`;
 </script>
 
-<h2>Create issue</h2>
-{#if integrations.length > 0}
-  <form class="row" onsubmit={create}>
-    <select value={integration} onchange={(e) => pick(e.currentTarget.value)} aria-label="Connection">
-      {#each integrations as i (i.id)}<option value={i.id}>{nameOf(i.provider)} · {i.account}</option>{/each}
-    </select>
+<form class="space-y-1.5" onsubmit={create}>
+  <Label for="connection">Create an issue</Label>
+  {#if integrations.length > 0}
+    <Select.Root type="single" value={integration} onValueChange={pick}>
+      <Select.Trigger id="connection" class="w-full">{current ? label(current) : "Pick an account"}</Select.Trigger>
+      <Select.Content>
+        {#each integrations as i (i.id)}<Select.Item value={i.id} label={label(i)} />{/each}
+      </Select.Content>
+    </Select.Root>
     {#if targets === null}
-      <span class="muted">Loading…</span>
+      {#if !error}<p class="text-muted-foreground">Loading…</p>{/if}
     {:else if targets.length === 0}
-      <span class="muted">Nothing to file into.</span>
+      <p class="text-muted-foreground">Nothing to file into.</p>
     {:else}
-      <select bind:value={target} aria-label={current?.provider === "linear" ? "Team" : "Repository"}>
-        {#each targets as t (t.id)}<option value={t.id}>{t.name}</option>{/each}
-      </select>
+      <Select.Root type="single" bind:value={target}>
+        <Select.Trigger class="w-full" aria-label={current?.provider === "linear" ? "Team" : "Repository"}>{targets.find((t) => t.id === target)?.name}</Select.Trigger>
+        <Select.Content>
+          {#each targets as t (t.id)}<Select.Item value={t.id} label={t.name} />{/each}
+        </Select.Content>
+      </Select.Root>
     {/if}
-    <button class="primary" disabled={busy || !target}>{busy ? "Creating…" : "Create"}</button>
-    {#if install}<a href={install} rel="noopener noreferrer">Install the app on more repositories</a>{/if}
-  </form>
-{/if}
-{#if unconnected.length > 0}
-  <p class="row">
-    {#each unconnected as p (p.id)}
-      <!-- target=_self: a full page load, so the router leaves it to the Worker. -->
-      <a href={connectUrl(p.id)} target="_self">Connect {p.name}</a>
-    {/each}
-  </p>
-{:else if integrations.length === 0 && providers.length > 0}
-  <p class="muted">Issue integrations aren't set up on this deployment.</p>
-{/if}
-{#if error}<p class="error">{error}</p>{/if}
+    <Button type="submit" class="w-full" disabled={busy || !target}>{busy ? "Creating…" : "Create issue"}</Button>
+    {#if install}<a class="text-sm underline underline-offset-4" href={install} rel="noopener noreferrer" target="_blank">Install the app on more repositories</a>{/if}
+  {:else if providers.length > 0}
+    <Button variant="outline" class="w-full" onclick={() => navigate("#settings/integrations")}>Connect GitHub or Linear</Button>
+  {/if}
+  {#if error}<p class="font-semibold text-destructive" role="alert">{error}</p>{/if}
+</form>

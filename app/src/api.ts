@@ -45,4 +45,24 @@ export async function api<T>(
   return data as T;
 }
 
-export const when = (iso: string) => iso.slice(0, 16).replace("T", " ");
+export interface Me {
+  email: string;
+  /** The Brutal version this instance runs. */
+  version: string;
+}
+export interface Connection {
+  id: string;
+  client: string;
+  access: "report" | "triage";
+  created_at: string;
+}
+
+export const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+const day = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
+const minute = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+export const date = (iso: string) => day.format(new Date(iso));
+export const when = (iso: string) => minute.format(new Date(iso));
+
+/** worked_around, as people read it: worked around. */
+export const words = (value: string) => value.replaceAll("_", " ");

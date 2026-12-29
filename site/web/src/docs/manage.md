@@ -42,7 +42,7 @@ name makes a new, empty instance instead.
 
 ## How long reports are kept
 
-Until you delete them, unless you set a retention on the project page: then reports older than that
+Until you delete them, unless you set one on the project's Retention tab: then reports older than that
 many days are deleted once a day.
 
 ## Issues in GitHub and Linear
@@ -79,7 +79,8 @@ bun run secrets set LINEAR_CLIENT_ID
 bun run secrets set LINEAR_CLIENT_SECRET
 ```
 
-Then connect them on the Projects page.
+Then connect them in the web app, under Settings → Integrations, which also shows these steps with
+your own callback URLs and the secrets still missing.
 
 ## Run it on your machine
 

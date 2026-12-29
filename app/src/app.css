@@ -1,133 +1,91 @@
-/* Minimal: black on white, system fonts, plain links. */
+/*
+ * The web app's look: Tailwind and shadcn-svelte's components (src/lib/components/ui) on
+ * @brutal-ai/design's tokens. Black on white, square corners, two-pixel rules, Archivo Black for
+ * headings, and the wordmark's extrusion on the few things to act on.
+ */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn-svelte/tailwind.css";
+
+/* Light only: the components' dark styles apply under .dark, which nothing sets. */
+@custom-variant dark (&:is(.dark *));
+
+/* The names shadcn-svelte's components use. */
 :root {
-  color: #111;
-  background: #fff;
-  font:
-    15px / 1.5 system-ui,
-    -apple-system,
-    "Segoe UI",
-    sans-serif;
-}
-body {
-  margin: 0;
-}
-main {
-  max-width: 64rem;
-  margin: 0 auto;
-  padding: 1.5rem 1rem 4rem;
-}
-a {
-  color: inherit;
-}
-h1 {
-  font-size: 1.6rem;
-  margin: 1.5rem 0 0.5rem;
-}
-h2 {
-  font-size: 1.1rem;
-  margin: 2rem 0 0.5rem;
-}
-nav {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  justify-content: space-between;
-}
-nav .brand {
-  font-size: 2.25rem;
-  text-decoration: none;
-}
-.muted {
-  color: #666;
-}
-.error {
-  color: #b00;
-}
-table {
-  border-collapse: collapse;
-  width: 100%;
-}
-th,
-td {
-  text-align: left;
-  padding: 0.35rem 0.5rem;
-  border-bottom: 1px solid #ddd;
-  vertical-align: top;
-}
-pre,
-code.block {
-  display: block;
-  background: #f4f4f4;
-  padding: 0.75rem;
-  overflow-x: auto;
-  white-space: pre-wrap;
-  word-break: break-all;
-}
-form.row,
-p.row {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  align-items: center;
-  margin: 0.5rem 0 1rem;
-}
-input,
-select,
-button {
-  font: inherit;
-  padding: 0.35rem 0.6rem;
-  border: 1px solid #111;
-  border-radius: 0;
-  background: #fff;
-  color: #111;
-}
-button {
-  cursor: pointer;
-}
-a.button {
-  display: inline-block;
-  padding: 0.35rem 0.6rem;
-  text-decoration: none;
-}
-a.button,
-button.primary {
-  background: #111;
-  color: #fff;
-}
-button.link {
-  border: 0;
-  padding: 0;
-  text-decoration: underline;
-  background: none;
-}
-.secret {
-  border: 1px solid #111;
-  padding: 0.75rem;
-  margin: 0.5rem 0 1rem;
+  --radius: 0rem;
+  --background: var(--brutal-color-paper);
+  --foreground: var(--brutal-color-ink);
+  --card: var(--brutal-color-paper);
+  --card-foreground: var(--brutal-color-ink);
+  --popover: var(--brutal-color-paper);
+  --popover-foreground: var(--brutal-color-ink);
+  --primary: var(--brutal-color-ink);
+  --primary-foreground: var(--brutal-color-paper);
+  --secondary: var(--brutal-color-tint);
+  --secondary-foreground: var(--brutal-color-ink);
+  --muted: var(--brutal-color-tint);
+  --muted-foreground: var(--brutal-color-muted);
+  --accent: var(--brutal-color-tint);
+  --accent-foreground: var(--brutal-color-ink);
+  --destructive: #b00020;
+  --border: var(--brutal-color-ink);
+  --input: var(--brutal-color-ink);
+  --ring: var(--brutal-color-ink);
 }
 
-/* The sign-in page: one sentence, with the wordmark set into it at full size. */
-.hello {
-  padding-top: clamp(1.5rem, 12vh, 7rem);
-  font-size: var(--brutal-text-lg);
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: 0rem;
+  --radius-md: 0rem;
+  --radius-lg: 0rem;
+  --radius-xl: 0rem;
+  --font-sans: var(--brutal-font-body);
+  --font-mono: var(--brutal-font-mono);
+  --font-display: var(--brutal-font-display);
 }
-.hello h1 {
-  margin: 0 0 var(--brutal-space-5);
-  font-size: clamp(1.75rem, 5vw, 2.75rem);
-  line-height: 1.2;
+
+/* The wordmark's extrusion, for boxes: solid ink, down and to the right. */
+@utility extrude {
+  box-shadow:
+    1px 1px 0 var(--foreground),
+    2px 2px 0 var(--foreground),
+    3px 3px 0 var(--foreground),
+    4px 4px 0 var(--foreground),
+    5px 5px 0 var(--foreground),
+    6px 6px 0 var(--foreground);
 }
-.hello .brutal-wordmark {
-  display: block;
-  width: fit-content;
-  margin: 0.08em 0 0;
-  font-size: clamp(3rem, 19vw, 13rem);
-}
-.hello .button {
-  padding: 0.7rem 1.4rem;
-  font-weight: 700;
-}
-.hello .docs strong {
-  font-family: var(--brutal-font-display);
-  font-weight: 400;
-  text-transform: uppercase;
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans text-[0.9375rem] leading-normal;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display leading-tight;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 }
