@@ -1,7 +1,8 @@
 /**
  * The brutal-site Worker: serves the static build (web/dist) through ASSETS with security headers.
  * Every docs page is also markdown, at the same address with `.md`; a client that asks for
- * `text/markdown`, as coding agents do, gets that at the page's own address.
+ * `text/markdown`, as coding agents do, gets that at the page's own address. A browser gets the `.md`
+ * address as plain text, which every browser shows; some would download `text/markdown`.
  */
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -18,6 +19,7 @@ export const HEADERS: Record<string, string> = {
 /** The deploy page's address until December 2026. Packages on npm still link to it. */
 const MOVED = /^\/docs\/install(\.md|\/)?$/;
 
+const DOCS_MARKDOWN = /^\/docs(\/[a-z-]+)?\.md$/;
 const DOCS_PAGE = /^\/docs(\/[a-z-]+)?\/?$/;
 
 export default {
@@ -33,14 +35,21 @@ export default {
       });
     }
     const page = DOCS_PAGE.test(url.pathname);
-    if (page && request.headers.get("Accept")?.includes("text/markdown")) {
+    const markdown = DOCS_MARKDOWN.test(url.pathname);
+    const accept = request.headers.get("Accept") ?? "";
+    if (page && accept.includes("text/markdown")) {
       url.pathname = `${url.pathname.replace(/\/$/, "")}.md`;
       request = new Request(url, request);
     }
     const asset = await env.ASSETS.fetch(request);
     const response = new Response(asset.body, asset);
     for (const [name, value] of Object.entries(HEADERS)) response.headers.set(name, value);
-    if (page) response.headers.append("Vary", "Accept");
+    if (page || markdown) response.headers.append("Vary", "Accept");
+    // 304s too: a browser updates its stored headers from them.
+    if (markdown && (asset.ok || asset.status === 304)) {
+      const plain = accept.includes("text/html") && !accept.includes("text/markdown");
+      response.headers.set("Content-Type", `text/${plain ? "plain" : "markdown"}; charset=utf-8`);
+    }
     return response;
   },
 };
