@@ -2,7 +2,7 @@
 /**
  * Every page: a header with the wordmark, small, linking home, the page, and a quiet footer. The landing
  * page has no header: its hero is the wordmark and the links. A docs page has its own navigation
- * (Docs.astro), so its header has two icons instead of links: the source and the theme toggle. It is light until the reader picks dark; the landing page is always light. The look comes from
+ * (Docs.astro), so its header has icons instead of links: the page as markdown, the source and the theme toggle. It is light until the reader picks dark; the landing page is always light. The look comes from
  * @brutal-ai/design; site.css only lays the pages out.
  */
 import { BRAND_ICONS } from "@brutal-ai/design/brand-icons";
@@ -59,6 +59,13 @@ const SOURCE = "https://github.com/cldixon/brutal";
       )}
       {docs && (
         <div class="header-icons">
+          {markdown && (
+            <a class="icon-button" href={markdown} type="text/markdown" aria-label="This page as markdown" title="This page as markdown">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                <path d={BRAND_ICONS.markdown} />
+              </svg>
+            </a>
+          )}
           <a class="icon-button" href={SOURCE} aria-label="Source on GitHub">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
               <path d={BRAND_ICONS.github} />

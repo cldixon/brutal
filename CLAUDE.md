@@ -23,7 +23,7 @@ nothing for a hosted service (sign-up, waitlist, billing, an operator's portal).
 - **`brutal-site`** (`site/`, its Astro project in `site/web/`, kept apart because cf switches to
   a framework build when it finds Astro in a folder): thatsbrutal.fyi, the landing page and docs.
   Docs are markdown in `site/web/src/docs/`, shown as pages and served raw (`/docs/deploy.md`, or
-  `Accept: text/markdown`); `/llms.txt` lists them. The left panel's sections and order are
+  `Accept: text/markdown`; a browser gets `.md` as plain text); `/llms.txt` lists them. The left panel's sections and order are
   `SECTIONS` in `site/web/src/docs.ts`; a page in none, or a docs link or anchor that leads nowhere,
   fails the build. A heading that moves to another page leaves an `<a id="old-anchor">` behind. A
   diagram is a markdown image of `/diagrams/x.svg`, drawn inline from `src/diagrams/` (a wide and a

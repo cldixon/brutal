@@ -30,6 +30,17 @@ test("every answer has the security headers, and docs vary by Accept", async () 
   expect(r.headers.get("Vary")).toBe("Accept");
 });
 
+test("a page's markdown is plain text in a browser, and markdown for anything else", async () => {
+  const type = async (accept: string) => {
+    const r = await get("/docs/deploy.md", accept);
+    expect(r.headers.get("Vary")).toBe("Accept");
+    return r.headers.get("Content-Type");
+  };
+  expect(await type("text/html,application/xhtml+xml,*/*;q=0.8")).toBe("text/plain; charset=utf-8");
+  expect(await type("*/*")).toBe("text/markdown; charset=utf-8");
+  expect(await type("text/markdown, text/html, */*")).toBe("text/markdown; charset=utf-8");
+});
+
 test("the deploy page's old address, which published packages link to, redirects", async () => {
   for (const [from, to] of [
     ["/docs/install", "/docs/deploy"],
