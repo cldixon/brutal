@@ -31,6 +31,7 @@ at `https://brutal.example.com`:
 | `GET /v1/reports`, `GET`/`PATCH /v1/reports/:id`                 | list, read, triage                                                                                          | read         |
 | `DELETE /v1/reports/:id`, `DELETE /v1/reports?conversation_id=…` | delete one report, or a conversation's (permanent)                                                          | read         |
 | `GET /v1/schema/tool`                                            | the canonical tool definition (name, description, JSON Schema)                                              | none         |
+| `GET /v1/openapi.json`                                           | the whole API, in OpenAPI 3.1                                                                               | none         |
 | `@brutal-ai/sdk`                                                 | TypeScript: the tool in each API's shape (see Tool formats), and a recorder that attaches recent tool calls | ingest       |
 
 [Connect your agents](https://thatsbrutal.fyi/docs/connect) has the steps for claude.ai, Claude Code
@@ -47,6 +48,20 @@ const convo = brutal.conversation(conversationId);
 const searchParts = convo.wrap("search_parts", rawSearchParts); // recorded from now on
 // tools: [brutal.anthropicTool(), ...]; on a report_feedback call: await convo.handle(block.input)
 ```
+
+### In an MCP server you publish
+
+```ts
+const feedback = brutal.mcpTool({
+  product: "Acme",
+  guidance: "A conflict error is normal: retry.",
+});
+if (feedback) server.registerTool(feedback.name, feedback.config, feedback.handler);
+```
+
+Without an address and a key there is no tool. Or write your own around `await brutal.report({ … })`.
+[Build it into your MCP server](https://thatsbrutal.fyi/docs/mcp-servers) has all of it, for any
+language.
 
 ### Tool formats
 

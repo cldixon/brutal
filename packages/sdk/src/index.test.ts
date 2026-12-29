@@ -32,6 +32,8 @@ const opts = (fetch: typeof globalThis.fetch) => ({
   context: () => ({ app_version: "1.4.0", environment: "test" }),
 });
 
+const quiet = (fetch: typeof globalThis.fetch) => ({ ...opts(fetch), onError: () => {} });
+
 test("a report carries the recent tool calls without the agent naming them", async () => {
   const server = fakeServer();
   const brutal = createBrutal(opts(server.fetch));
@@ -84,7 +86,11 @@ test("delivery never throws: network errors retry once, then give up quietly", a
   const errors: unknown[] = [];
   const flaky = fakeServer(["network", 201]);
   const brutal = createBrutal({ ...opts(flaky.fetch), onError: (e) => errors.push(e) });
-  expect(await brutal.report({ kind: "bug", title: "t", summary: "s" })).toBe(true);
+  expect(await brutal.report({ kind: "bug", title: "t", summary: "s" })).toEqual({
+    stored: true,
+    id: "rep_1",
+    message: "Feedback recorded (rep_1). Carry on with the user's task.",
+  });
 
   const down = fakeServer(["network"]);
   const dead = createBrutal({ ...opts(down.fetch), onError: (e) => errors.push(e) });
@@ -97,12 +103,13 @@ test("delivery never throws: network errors retry once, then give up quietly", a
 test("a 4xx is not retried; a 5xx is, once", async () => {
   const bad = fakeServer([400, 201]);
   expect(
-    await createBrutal(opts(bad.fetch)).report({ kind: "bug", title: "t", summary: "s" }),
+    (await createBrutal(quiet(bad.fetch)).report({ kind: "bug", title: "t", summary: "s" })).stored,
   ).toBe(false);
   expect(bad.posted).toHaveLength(1);
   const busy = fakeServer([503, 201]);
   expect(
-    await createBrutal(opts(busy.fetch)).report({ kind: "bug", title: "t", summary: "s" }),
+    (await createBrutal(quiet(busy.fetch)).report({ kind: "bug", title: "t", summary: "s" }))
+      .stored,
   ).toBe(true);
   expect(busy.posted).toHaveLength(2);
 });
@@ -224,4 +231,98 @@ test("every format's call reaches handle and the report carries the conversation
     server.posted.map((p) => (p.body.context as { conversation_id: string }).conversation_id),
   ).toEqual(["openai", "bedrock", "ai", "mastra", "langchain"]);
   for (const p of server.posted) expect(p.body).toMatchObject(input);
+});
+
+test("a retry carries the same Idempotency-Key, and another report its own", async () => {
+  const keys: (string | null)[] = [];
+  let status = 503;
+  const brutal = createBrutal(
+    opts((async (_url: string, init: RequestInit) => {
+      keys.push(new Headers(init.headers).get("idempotency-key"));
+      const res = new Response('{"id":"rep_1","message":"Thanks."}', { status });
+      status = 201;
+      return res;
+    }) as typeof globalThis.fetch),
+  );
+  const result = await brutal.report({ kind: "bug", title: "t", summary: "s" });
+  expect(result).toEqual({ stored: true, id: "rep_1", message: "Thanks." }); // the server's line
+  await brutal.report({ kind: "bug", title: "t", summary: "s" });
+  expect(keys[0]).toMatch(/^[0-9a-f-]{36}$/);
+  expect(keys[1]).toBe(keys[0]);
+  expect(keys[2]).not.toBe(keys[0]);
+});
+
+test("report() adds the client's context under its own, merges metadata, and fits the limits", async () => {
+  const server = fakeServer();
+  const brutal = createBrutal({
+    ...opts(server.fetch),
+    context: () => ({
+      app_version: "1",
+      environment: "test",
+      metadata: { region: "eu", plan: "a" },
+    }),
+  });
+  await brutal.report({
+    kind: "bug",
+    title: "x".repeat(150),
+    summary: "s",
+    context: {
+      user_id: "u1",
+      environment: "prod",
+      metadata: { plan: "b", long: "y".repeat(2000), bad: null as never },
+    },
+  });
+  const { title, context } = server.posted[0].body as {
+    title: string;
+    context: { metadata: Record<string, string> };
+  };
+  expect(title).toHaveLength(100);
+  expect(context).toMatchObject({ app_version: "1", environment: "prod", user_id: "u1" });
+  expect(Object.keys(context.metadata)).toEqual(["region", "plan", "long"]);
+  expect(context.metadata.plan).toBe("b");
+  expect(context.metadata.long).toHaveLength(1000);
+});
+
+test("without an address and a key it is off: no tool, nothing sent, no noise", async () => {
+  const server = fakeServer();
+  const errors: unknown[] = [];
+  const onError = (e: unknown) => errors.push(e);
+  for (const off of [{}, { endpoint: "", ingestKey: " " }]) {
+    const brutal = createBrutal({ ...off, fetch: server.fetch, onError });
+    expect(brutal.enabled).toBe(false);
+    expect(brutal.mcpTool({ product: "Acme" })).toBeNull();
+    expect(await brutal.report({ kind: "bug", title: "t", summary: "s" })).toEqual({
+      stored: false,
+      id: null,
+      message: TOOL_NOT_RECORDED,
+    });
+  }
+  expect(errors).toEqual([]);
+  // Half set is a mistake: still off, but said once.
+  expect(createBrutal({ endpoint: "https://b.test", onError }).enabled).toBe(false);
+  expect(String(errors[0])).toContain("ingestKey is not set");
+  expect(server.posted).toEqual([]);
+});
+
+test("a failing context, redact or onError never reaches the agent", async () => {
+  const boom = () => {
+    throw new Error("boom");
+  };
+  const { fetch } = fakeServer();
+  const input = { kind: "bug", title: "t", summary: "s" } as const;
+  for (const bad of [{ context: boom }, { redact: boom }]) {
+    const brutal = createBrutal({ ...opts(fetch), ...bad, onError: boom });
+    expect((await brutal.report(input)).stored).toBe(false);
+    expect(await brutal.conversation("c").handle(input)).toBe(TOOL_NOT_RECORDED);
+  }
+});
+
+test("an address that answers 200 with a page is not Brutal: nothing is claimed", async () => {
+  const errors: unknown[] = [];
+  const brutal = createBrutal({
+    ...opts((async () => new Response("<html>")) as unknown as typeof globalThis.fetch),
+    onError: (e) => errors.push(e),
+  });
+  expect((await brutal.report({ kind: "bug", title: "t", summary: "s" })).stored).toBe(false);
+  expect(errors).toHaveLength(1);
 });

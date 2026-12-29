@@ -59,3 +59,23 @@ test("retention is stored, validated, and prunes only what's older", () => {
   expect(store.setRetention(null)).toBeNull();
   expect(store.retention()).toBeNull();
 });
+
+test("a request id already stored returns the first report", () => {
+  const store = new ReportStore(bunSql());
+  const first = store.insert(r("a"), null, undefined, "req-1");
+  const again = store.insert(r("a, again"), null, undefined, "req-1");
+  expect(again).toEqual(first);
+  store.insert(r("b"), null, undefined, "req-2");
+  store.insert(r("c"), null);
+  store.insert(r("d"), null);
+  expect(store.list().reports.map((x) => x.title)).toEqual(["d", "c", "b", "a"]);
+});
+
+test("deletes a user's reports", () => {
+  const store = new ReportStore(bunSql());
+  store.insert({ ...r("a"), context: { user_id: "u1" } }, null);
+  store.insert({ ...r("b"), context: { user_id: "u2" } }, null);
+  store.insert(r("c"), null);
+  expect(store.deleteUser("u1")).toBe(1);
+  expect(store.list().reports.map((x) => x.title)).toEqual(["c", "b"]);
+});

@@ -6,6 +6,9 @@ description: File and read reports over MCP, the TypeScript SDK or HTTP.
 order: 3
 ---
 
+This page connects an agent you use or build. To let the agents using an MCP server **you publish**
+report problems with it, see [Build it into your MCP server](/docs/mcp-servers).
+
 `https://brutal.example.com` stands for your instance's address below. The project page in the web
 app shows the same commands with your own.
 
@@ -77,7 +80,9 @@ LangChain. [The repository's README](https://github.com/cldixon/brutal#tool-form
 | `PATCH /v1/reports/:id`                | triage                                       | read   |
 | `DELETE /v1/reports/:id`               | delete one report                            | read   |
 | `DELETE /v1/reports?conversation_id=…` | delete a conversation's reports              | read   |
+| `DELETE /v1/reports?user_id=…`         | delete a user's reports                      | read   |
 | `GET /v1/schema/tool`                  | the tool's name, description and JSON Schema | none   |
+| `GET /v1/openapi.json`                 | the whole API, in OpenAPI 3.1                | none   |
 
 ```sh
 curl -X POST "$BRUTAL_URL/v1/reports" \
@@ -85,8 +90,13 @@ curl -X POST "$BRUTAL_URL/v1/reports" \
   -d '{"kind":"friction","title":"Rejects 2024-25","summary":"The year filter refused a range.","tool_name":"search_parts"}'
 ```
 
+The answer has the report's `id` and a `message`, the line to give back to the agent. Send an
+`Idempotency-Key` header, a random UUID, and the same report sent again is stored once.
+
 Add a `context` object beside the agent's fields for what your code knows: `conversation_id`,
-`app_version`, `branch`, the model, and `recent_tool_calls`.
+`app_version`, `branch`, the model, `recent_tool_calls`, and your own fields in `metadata`.
+[The report's fields](/docs/mcp-servers#the-report) and
+[what to do when it fails](/docs/mcp-servers#any-language-over-http) are on the page for MCP servers.
 
 ## Triage with a coding agent
 
@@ -98,6 +108,7 @@ next page. `update_report` sets a report's `status` (`new`, `triaged`, `linked`,
 ## Limits
 
 Filing is limited, so a looping agent can't flood a project: 30 reports a minute per key or
-connection, and 5 a minute per conversation (`context.conversation_id`, over HTTP). Over a limit
+connection, and 5 a minute per conversation and per user (`context.conversation_id` and
+`context.user_id`, over HTTP). Over a limit
 nothing is stored: HTTP answers `429` with `Retry-After`, and `report_feedback` says that nothing was
 recorded, so the agent's turn goes on. Reading and triage aren't limited.

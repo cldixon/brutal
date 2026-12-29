@@ -50,6 +50,14 @@ const MIGRATIONS: string[][] = [
     "CREATE INDEX IF NOT EXISTS reports_conversation ON reports (conversation_id)",
     "CREATE INDEX IF NOT EXISTS reports_created ON reports (created_at)",
   ],
+  // The failing call as the agent saw it (#26), and the sender's id for a filing, so that one sent
+  // again is stored once.
+  [
+    "ALTER TABLE reports ADD COLUMN tool_input TEXT",
+    "ALTER TABLE reports ADD COLUMN tool_output TEXT",
+    "ALTER TABLE reports ADD COLUMN request_id TEXT",
+    "CREATE UNIQUE INDEX IF NOT EXISTS reports_request ON reports (request_id)",
+  ],
 ];
 
 /** The retention a project may set, in days: none (null), or within this range. */
@@ -83,6 +91,8 @@ interface Row {
   summary: string;
   details: string | null;
   tool_name: string | null;
+  tool_input: string | null;
+  tool_output: string | null;
   impact: Report["impact"] | null;
   user_impact: string | null;
   status: Status;
@@ -100,6 +110,8 @@ function toReport(row: Row): Report {
     summary: row.summary,
     details: row.details ?? undefined,
     tool_name: row.tool_name ?? undefined,
+    tool_input: row.tool_input ?? undefined,
+    tool_output: row.tool_output ?? undefined,
     impact: row.impact ?? undefined,
     user_impact: row.user_impact ?? undefined,
     status: row.status,
@@ -156,22 +168,32 @@ export class ReportStore {
     }
   }
 
-  /** Storing the same id again changes nothing, so a filing can be retried (project-client.ts). */
-  insert(input: ReportInput, keyId: string | null, id = newId("rep")): Report {
+  /**
+   * Storing the same id again changes nothing, so a filing can be retried (project-client.ts), and
+   * neither does the same `requestId`, the sender's own id for it: the first report is returned.
+   */
+  insert(
+    input: ReportInput,
+    keyId: string | null,
+    id = newId("rep"),
+    requestId: string | null = null,
+  ): Report {
     const now = new Date().toISOString();
     const ctx = input.context ?? {};
     this.sql.run(
-      `INSERT INTO reports (id, kind, title, summary, details, tool_name, impact, user_impact,
-        context, conversation_id, agent_name, app_version, branch, environment, key_id,
-        created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT (id) DO NOTHING`,
+      `INSERT INTO reports (id, kind, title, summary, details, tool_name, tool_input, tool_output,
+        impact, user_impact, context, conversation_id, agent_name, app_version, branch, environment, key_id,
+        request_id, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT DO NOTHING`,
       id,
       input.kind,
       input.title,
       input.summary,
       input.details ?? null,
       input.tool_name ?? null,
+      input.tool_input ?? null,
+      input.tool_output ?? null,
       input.impact ?? null,
       input.user_impact ?? null,
       JSON.stringify(ctx),
@@ -181,12 +203,18 @@ export class ReportStore {
       ctx.branch ?? null,
       ctx.environment ?? null,
       keyId,
+      requestId,
       now,
       now,
     );
-    const report = this.get(id);
+    const report = this.get(id) ?? (requestId ? this.byRequest(requestId) : null);
     if (!report) throw new Error("report vanished after insert");
     return report;
+  }
+
+  private byRequest(requestId: string): Report | null {
+    const row = this.sql.all<Row>("SELECT * FROM reports WHERE request_id = ?", requestId)[0];
+    return row ? toReport(row) : null;
   }
 
   get(id: string): Report | null {
@@ -261,6 +289,14 @@ export class ReportStore {
     ).length;
   }
 
+  /** Deletes every report made for one user (`context.user_id`); returns how many. */
+  deleteUser(userId: string): number {
+    return this.sql.all(
+      "DELETE FROM reports WHERE json_extract(context, '$.user_id') = ? RETURNING id",
+      userId,
+    ).length;
+  }
+
   /** The project's retention in days, or null to keep reports until deleted. */
   retention(): number | null {
     const row = this.sql.all<{ value: string }>(
@@ -293,13 +329,15 @@ export class ReportStore {
 
 /** What the app asks of a project's reports: the store's methods, asynchronous (DO RPC). */
 export interface ProjectReports {
-  insert(input: ReportInput, keyId: string | null): Promise<Report>;
+  /** With a `requestId` already stored, returns that report and stores nothing. */
+  insert(input: ReportInput, keyId: string | null, requestId?: string | null): Promise<Report>;
   get(id: string): Promise<Report | null>;
   list(filter?: ReportFilter): Promise<ReportPage>;
   summary(): Promise<ReportSummary>;
   update(id: string, update: ReportUpdate): Promise<Report | null>;
   delete(id: string): Promise<boolean>;
   deleteConversation(conversationId: string): Promise<number>;
+  deleteUser(userId: string): Promise<number>;
   retention(): Promise<number | null>;
   /** Also arms (or disarms) the project's daily prune. */
   setRetention(days: number | null): Promise<number | null>;

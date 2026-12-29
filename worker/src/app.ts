@@ -1,4 +1,11 @@
-import { ReportInput, ReportUpdate, toolDefinition } from "@brutal-ai/schema";
+import {
+  Context as ReportContext,
+  ReportInput,
+  ReportUpdate,
+  TOOL_NOT_RECORDED,
+  toolAck,
+  toolDefinition,
+} from "@brutal-ai/schema";
 import type { OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 import { type Context, Hono } from "hono";
 import { deleteCookie, getCookie } from "hono/cookie";
@@ -26,6 +33,7 @@ import {
 import { registerIntegrationRoutes } from "./integrations";
 import { type LimiterBindings, overFilingLimit } from "./limits";
 import { type GrantMetadata, MCP_PATHS, registerConsentRoutes } from "./oauth";
+import { openApi } from "./openapi";
 import { fromThisSite } from "./pages";
 import { type ProjectStub, projectReports } from "./project-client";
 import { type ProjectReports, RETENTION_DAYS, validRetention } from "./reports";
@@ -103,12 +111,34 @@ async function deleteOne(c: C) {
   return deleted ? c.json({ deleted: 1 }) : problem("Not found.", 404);
 }
 
-/** Deletes every report of `?conversation_id=` from the project already in context. */
-async function deleteConversation(c: C) {
-  const conversationId = c.req.query("conversation_id");
-  if (!conversationId) return problem("Pass conversation_id to delete its reports.", 400);
-  return c.json({ deleted: await c.var.reports.deleteConversation(conversationId) });
+/** Deletes every report of `?conversation_id=` or `?user_id=` from the project in context. */
+async function deleteMany(c: C) {
+  const { conversation_id, user_id } = c.req.query();
+  if (!conversation_id === !user_id) {
+    return problem("Pass conversation_id or user_id (one of them) to delete its reports.", 400);
+  }
+  return c.json({
+    deleted: conversation_id
+      ? await c.var.reports.deleteConversation(conversation_id)
+      : await c.var.reports.deleteUser(user_id ?? ""),
+  });
 }
+
+/** Fields of a report's body that aren't in the schema, so aren't stored: "foo", "context.bar". */
+function unknownFields(body: Record<string, unknown>): string[] {
+  const extra = (value: unknown, shape: object, prefix = "") =>
+    Object.keys((value ?? {}) as object)
+      .filter((k) => !Object.hasOwn(shape, k))
+      .map((k) => prefix + k);
+  return [
+    ...extra(body, ReportInput.shape),
+    ...extra(body.context, ReportContext.shape, "context."),
+  ].slice(0, 20);
+}
+
+/** The header a sender puts its own id for a filing in; the same one again stores nothing new. */
+const REQUEST_ID = "Idempotency-Key";
+const REQUEST_ID_MAX = 200;
 
 export function createApp(overrides: Partial<Deps> = {}) {
   const deps: Deps = { ...defaultDeps, ...overrides };
@@ -125,6 +155,9 @@ export function createApp(overrides: Partial<Deps> = {}) {
   // Public: the canonical tool definition and prompt, so any language can define the tool.
   app.get("/v1/schema/tool", (c) => c.json(toolDefinition()));
 
+  // Public: the whole /v1 API, described for client generators and coding agents.
+  app.get("/v1/openapi.json", (c) => c.json(openApi(new URL(c.req.url).origin)));
+
   // --- Agents and scripts: a project's key --------------------------------------------------
 
   /** Requires a key of one of the given kinds; a read key may do everything. */
@@ -140,18 +173,36 @@ export function createApp(overrides: Partial<Deps> = {}) {
     });
 
   app.post("/v1/reports", keyed("ingest", "read"), async (c) => {
-    const parsed = ReportInput.safeParse(await c.req.json().catch(() => null));
-    if (!parsed.success) return problem("Invalid report.", 400, { issues: parsed.error.issues });
-    const over = await overFilingLimit(c.env, c.var.key, parsed.data.context?.conversation_id);
+    const requestId = c.req.header(REQUEST_ID)?.trim() || null;
+    if (requestId && requestId.length > REQUEST_ID_MAX) {
+      return problem(`${REQUEST_ID} is at most ${REQUEST_ID_MAX} characters.`, 400, {
+        message: TOOL_NOT_RECORDED,
+      });
+    }
+    const body: unknown = await c.req.json().catch(() => null);
+    const parsed = ReportInput.safeParse(body);
+    if (!parsed.success) {
+      return problem("Invalid report.", 400, {
+        issues: parsed.error.issues,
+        message: TOOL_NOT_RECORDED,
+      });
+    }
+    const over = await overFilingLimit(c.env, c.var.key, parsed.data.context);
     if (over) {
       const res = problem(`Too many reports from this ${over.limit}; nothing was stored.`, 429, {
         limit: over.limit,
+        message: TOOL_NOT_RECORDED,
       });
       res.headers.set("Retry-After", String(over.retryAfter));
       return res;
     }
-    const report = await c.var.reports.insert(parsed.data, c.var.key.id);
-    return c.json({ id: report.id }, 201);
+    const report = await c.var.reports.insert(parsed.data, c.var.key.id, requestId);
+    const ignored = unknownFields(body as Record<string, unknown>);
+    // `message` is the line to give the agent, so a sender needs no wording of its own.
+    return c.json(
+      { id: report.id, message: toolAck(report.id), ...(ignored.length ? { ignored } : {}) },
+      201,
+    );
   });
 
   // Durable Object RPC can't carry Hono's query object (it has no prototype): copy it.
@@ -171,9 +222,9 @@ export function createApp(overrides: Partial<Deps> = {}) {
     return report ? c.json(report) : problem("Not found.", 404);
   });
 
-  // Deletion (#18): one report, or every report of one conversation (a user's deletion request).
+  // Deletion (#18): one report, or every report of one conversation or user (their deletion request).
   app.delete("/v1/reports/:id", keyed("read"), (c) => deleteOne(c));
-  app.delete("/v1/reports", keyed("read"), (c) => deleteConversation(c));
+  app.delete("/v1/reports", keyed("read"), (c) => deleteMany(c));
 
   // --- People: the web app's API, with a session cookie --------------------------------------
 
@@ -273,7 +324,7 @@ export function createApp(overrides: Partial<Deps> = {}) {
   });
 
   app.delete("/api/projects/:project/reports/:id", session, owned, (c) => deleteOne(c));
-  app.delete("/api/projects/:project/reports", session, owned, (c) => deleteConversation(c));
+  app.delete("/api/projects/:project/reports", session, owned, (c) => deleteMany(c));
 
   // How long the project keeps reports: null for until deleted, else days (pruned daily).
   app.get("/api/projects/:project/retention", session, owned, async (c) =>

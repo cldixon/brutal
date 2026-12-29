@@ -307,6 +307,10 @@ test("reports filed as eval_candidate before it was dropped read back as other",
   const sql = bunSql(db);
   // A store at the first schema version, with a report of the old kind.
   new ReportStore(sql);
+  sql.run("DROP INDEX reports_request");
+  for (const column of ["tool_input", "tool_output", "request_id"]) {
+    sql.run(`ALTER TABLE reports DROP COLUMN ${column}`);
+  }
   sql.run("UPDATE _schema SET version = 1");
   sql.run(
     "INSERT INTO reports (id, kind, title, summary, created_at, updated_at) VALUES ('rep_1', 'eval_candidate', 't', 's', 'x', 'x')",

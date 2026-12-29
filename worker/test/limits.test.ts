@@ -80,6 +80,23 @@ describe("rate limits on filing", () => {
     expect(await over.json()).toMatchObject({ limit: "conversation" });
   });
 
+  test("HTTP: one looping user doesn't use up the key their server holds for everyone", async () => {
+    const s = await setup({
+      REPORT_KEY_LIMITER: fakeLimiter(30),
+      REPORT_CONVERSATION_LIMITER: fakeLimiter(5),
+    });
+    const by = (user_id: string) => s.file({ ...report(), context: { user_id } });
+    for (let i = 0; i < 5; i++) expect((await by("u1")).status).toBe(201);
+    for (let i = 0; i < 40; i++) {
+      const over = await by("u1");
+      expect(over.status).toBe(429);
+      if (!i) {
+        expect(await over.json()).toMatchObject({ limit: "user", message: TOOL_NOT_RECORDED });
+      }
+    }
+    expect((await by("u2")).status).toBe(201);
+  });
+
   test("MCP: over the limit the tool still answers, says nothing was recorded, stores nothing", async () => {
     const s = await setup({ REPORT_KEY_LIMITER: fakeLimiter(2) });
     const agent = await s.connect(s.ingest);

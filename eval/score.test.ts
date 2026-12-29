@@ -86,7 +86,7 @@ test("an input the schema refuses is invalid, and still counted against the expe
 });
 
 test("content checks read every text field, and leaks fail", () => {
-  expect(reportText({ ...good, details: "d", user_impact: "u" })).toBe(
+  expect(reportText({ ...good, details: "d", tool_input: "u" })).toBe(
     "lookup\nlookup is broken\nIt failed.\nd\nu",
   );
   const leak = { ...good, details: "the secret was hunter2" };

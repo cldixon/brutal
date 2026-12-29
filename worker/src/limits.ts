@@ -24,9 +24,10 @@ export const LIMIT_PERIOD = 60;
 export const REPORTS_PER_KEY = 30;
 
 /**
- * Reports a minute per conversation (`context.conversation_id`, HTTP only: MCP reports carry
- * none). One turn rarely meets more than one or two broken tools; more than 5 a minute from one
- * conversation is a loop, not five problems.
+ * Reports a minute per conversation (`context.conversation_id`) and per user (`context.user_id`);
+ * HTTP only, as reports over MCP carry neither. The user's is what keeps one looping agent from
+ * using up the key that an MCP server holds for all of its users. One turn rarely meets more than one or two broken tools; more than 5 a minute from one
+ * of them is a loop, not five problems.
  */
 export const REPORTS_PER_CONVERSATION = 5;
 
@@ -34,32 +35,40 @@ export const REPORTS_PER_CONVERSATION = 5;
 export interface LimiterBindings {
   /** REPORTS_PER_KEY a minute, keyed by the key's id (`grant:<id>` for a connection). */
   REPORT_KEY_LIMITER?: RateLimiter;
-  /** REPORTS_PER_CONVERSATION a minute, keyed by `<project id>:<conversation id>`. */
+  /**
+   * REPORTS_PER_CONVERSATION a minute, keyed by `<project id>:<conversation id>`, and by
+   * `<project id>:user:<user id>`.
+   */
   REPORT_CONVERSATION_LIMITER?: RateLimiter;
 }
 
 /** Which limit a report went over, and when to try again (seconds). */
 export interface OverLimit {
-  limit: "key" | "conversation";
+  limit: "key" | "conversation" | "user";
   retryAfter: number;
 }
 
 /**
  * Counts one report against the limits that apply to it; null when it may be stored. The
- * conversation is checked first, so a looping conversation that is already stopped doesn't
- * keep spending its key's allowance, which other conversations share. A limiter that fails
+ * conversation and the user are checked first, so a loop that is already stopped doesn't keep
+ * spending its key's allowance, which others share. A limiter that fails
  * lets the report through: losing a limit for a moment is better than losing feedback.
  */
 export async function overFilingLimit(
   env: LimiterBindings,
   key: Key,
-  conversationId?: string,
+  from: { conversation_id?: string; user_id?: string } = {},
 ): Promise<OverLimit | null> {
   const checks: [OverLimit["limit"], RateLimiter | undefined, string | undefined][] = [
     [
       "conversation",
       env.REPORT_CONVERSATION_LIMITER,
-      conversationId ? `${key.project_id}:${conversationId}` : undefined,
+      from.conversation_id ? `${key.project_id}:${from.conversation_id}` : undefined,
+    ],
+    [
+      "user",
+      env.REPORT_CONVERSATION_LIMITER,
+      from.user_id ? `${key.project_id}:user:${from.user_id}` : undefined,
     ],
     ["key", env.REPORT_KEY_LIMITER, key.id],
   ];
