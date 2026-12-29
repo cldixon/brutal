@@ -26,6 +26,10 @@ If the folder is on GitHub and [deploys on push](#deploy-on-push), GitHub does t
 new Brutal comes out, Dependabot opens a pull request that updates to it, and merging it deploys it.
 `.github/dependabot.yml` sets that up. Delete it to update only by hand.
 
+The instance checks npm once a day while you use it, and Settings says when a newer version is out,
+with its release notes. If the folder is a GitHub repository, **Update** there opens the pull request
+Dependabot made for it. The instance can't update itself: it holds no key that could deploy.
+
 ## Deploy on push
 
 Push the folder to a GitHub repository, private if you'd rather not show its settings, then:

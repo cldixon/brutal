@@ -80,6 +80,11 @@ How an instance works:
   answer 503. Provider calls go through `Deps.providerFetch` (fake servers in tests). The issue
   body (`worker/src/issue-body.ts`, pure, for clustering to reuse) makes report text inert: no
   mentions, issue references, images or HTML, and fences it cannot close.
+- **Update notice** (`worker/src/updates.ts`, `GET /api/update`): npm's latest version, cached a day,
+  shown as a dot on Settings and a row in General. It only links: to the release notes, and to
+  Dependabot's pull requests in the owner's repository (`GITHUB_REPO`, from Actions or the folder's
+  git origin, `folderRepo` in `settings.ts`), else it shows `bun run update`. The instance never
+  holds a key that can deploy.
 - **Deletion and retention** (#18): a read key deletes a report (`DELETE /v1/reports/:id`) or a
   conversation's (`DELETE /v1/reports?conversation_id=…`) or a user's (`?user_id=…`), as does the review server's
   `delete_report` and the owner in the app; a project's retention (null, or 1 to 3650 days) lives

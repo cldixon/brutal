@@ -2,6 +2,7 @@ import { bindings, defineConfig, exports as workerExports } from "cf/config";
 import {
   COMPATIBILITY_DATE,
   type Deployment,
+  folderRepo,
   loadConfig,
   proc,
   resolveDeployment,
@@ -22,7 +23,7 @@ import { LIMIT_PERIOD, REPORTS_PER_CONVERSATION, REPORTS_PER_KEY } from "./src/l
  */
 
 /** The cf `worker` for a resolved deployment. */
-export function workerConfig(d: Deployment, { local, entrypoint }: BuildOptions) {
+export function workerConfig(d: Deployment, { local, entrypoint, repo = "" }: BuildOptions) {
   const host = local ? undefined : d.host;
   return {
     name: d.name,
@@ -79,6 +80,8 @@ export function workerConfig(d: Deployment, { local, entrypoint }: BuildOptions)
       }),
       ACCESS_TEAM: bindings.text(d.access?.team ?? ""),
       ACCESS_AUD: bindings.text(d.access?.aud ?? ""),
+      // Where the update notice finds Dependabot's pull requests (src/updates.ts).
+      GITHUB_REPO: bindings.text(repo),
     },
   };
 }
@@ -88,6 +91,8 @@ interface BuildOptions {
   local: boolean;
   /** The Worker's entry file. */
   entrypoint: string;
+  /** The owner's GitHub repository (`owner/name`), if the folder is in one. */
+  repo?: string;
 }
 
 /** An instance's `cloudflare.config.ts`, from the `brutal.config.json` in `dir`. */
@@ -97,6 +102,7 @@ export function defineInstance({ dir, entrypoint }: { dir: string; entrypoint: s
     const settings = loadConfig(dir, {
       allowDefaults: local || (proc()?.argv ?? []).includes("types"),
     });
-    return { worker: workerConfig(resolveDeployment(settings), { local, entrypoint }) };
+    const repo = local ? "" : folderRepo(dir);
+    return { worker: workerConfig(resolveDeployment(settings), { local, entrypoint, repo }) };
   });
 }

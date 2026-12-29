@@ -123,6 +123,38 @@ interface Fs {
   readFileSync(path: string, encoding: "utf-8"): string;
 }
 
+const REPO = /^[\w-]+\/[\w.-]+$/;
+
+/**
+ * The GitHub repository (`owner/name`) an instance's folder is in, or "": where GitHub Actions says
+ * it runs, else the `origin` in the folder's git config. Only the name is taken, never a
+ * credential in the URL.
+ */
+export function githubRepo(env: Env, gitConfig: string | null): string {
+  if (env.GITHUB_REPOSITORY) {
+    const github = (env.GITHUB_SERVER_URL || "https://github.com") === "https://github.com";
+    return github && REPO.test(env.GITHUB_REPOSITORY) ? env.GITHUB_REPOSITORY : "";
+  }
+  const origin = gitConfig?.match(/^\[remote "origin"\][^[]*?^\s*url\s*=\s*(\S+)/m)?.[1] ?? "";
+  const repo =
+    origin.match(
+      /^(?:https:\/\/(?:[^/@]+@)?|ssh:\/\/git@|git@)github\.com[/:](.+?)(?:\.git)?\/?$/,
+    )?.[1] ?? "";
+  return REPO.test(repo) ? repo : "";
+}
+
+/** githubRepo for the folder `dir`. */
+export function folderRepo(dir: string, env: Env = processEnv()): string {
+  const fs = proc()?.getBuiltinModule?.("node:fs") as Fs | undefined;
+  let config: string | null = null;
+  try {
+    config = fs?.readFileSync(`${dir}/.git/config`, "utf-8") ?? null;
+  } catch {
+    // Not a git repository of its own.
+  }
+  return githubRepo(env, config);
+}
+
 /** The settings file, or null if there is none. */
 export function readConfigFile(dir: string): Partial<BrutalFile> | null {
   const fs = proc()?.getBuiltinModule?.("node:fs") as Fs | undefined;
