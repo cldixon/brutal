@@ -6,7 +6,7 @@ interface Props {
   doc: Doc;
 }
 const { doc } = Astro.props;
-const { Content } = doc;
+const html = await doc.html();
 const next = docs[docs.indexOf(doc) + 1];
 ---
 
@@ -16,7 +16,7 @@ const next = docs[docs.indexOf(doc) + 1];
   </nav>
   <article class="prose">
     <h1>{doc.title}</h1>
-    <Content />
+    <Fragment set:html={html} />
     {next && (
       <a class="next" href={next.path}>
         <span>Next</span>

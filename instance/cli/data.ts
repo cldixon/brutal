@@ -25,6 +25,7 @@ import {
   firstLine,
   instanceUrl,
   parseArgs,
+  reach,
 } from "./context.ts";
 import { answers } from "./setup.ts";
 
@@ -168,7 +169,7 @@ export function withEnv(text: string, vars: Record<string, string>): string {
 
 /** Calls one tool of an MCP server; its answer's text. The servers are stateless. */
 async function callTool(ctx: Ctx, url: string, key: string, name: string, args: object) {
-  const r = await ctx.fetch(url, {
+  const r = await reach(ctx, url, {
     method: "POST",
     headers: {
       authorization: `Bearer ${key}`,
@@ -182,7 +183,7 @@ async function callTool(ctx: Ctx, url: string, key: string, name: string, args: 
       params: { name, arguments: args },
     }),
   });
-  if (!r.ok) throw new Error(`${name} answered ${r.status}`);
+  if (!r.ok) throw new Error(`${name} answered ${r.status}: ${(await r.text()).slice(0, 200)}`);
   const { result } = (await r.json()) as { result?: { content?: { text?: string }[] } };
   return result?.content?.[0]?.text ?? "";
 }
@@ -190,9 +191,10 @@ async function callTool(ctx: Ctx, url: string, key: string, name: string, args: 
 /**
  * Proves the instance works end to end: in a project made for it and removed after, an agent's
  * key files a report over the feedback server, a coding agent's key finds and deletes it over
- * the review server, and neither server answers without a key.
+ * the review server, and neither server answers without a key. `ms` is how long to wait for the
+ * instance to answer steadily.
  */
-export async function test(ctx: Ctx, argv: string[]): Promise<void> {
+export async function test(ctx: Ctx, argv: string[], ms = 120_000): Promise<void> {
   parseArgs(argv, []);
   const at = await open(ctx);
   const mcp = mcpUrls(at.url);
@@ -210,11 +212,11 @@ export async function test(ctx: Ctx, argv: string[]): Promise<void> {
     const ingest = (await createKey(at.db, project.id, "ingest", "test")).secret;
     const read = (await createKey(at.db, project.id, "read", "test")).secret;
     await step(`${at.url} answers`, async () => {
-      if (!(await answers(ctx, at.url))) throw new Error("not steadily, after two minutes");
+      if (!(await answers(ctx, at.url, ms))) throw new Error(`not steadily, after ${ms / 1000} s`);
     });
     await step("both MCP servers refuse a call without a key", async () => {
       for (const url of Object.values(mcp)) {
-        const { status } = await ctx.fetch(url, { method: "POST" });
+        const { status } = await reach(ctx, url, { method: "POST" });
         if (status !== 401) throw new Error(`${url} answered ${status}`);
       }
     });

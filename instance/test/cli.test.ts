@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { join } from "node:path";
 import { limiterNamespaces, resolveDeployment } from "../../worker/settings.ts";
 import { parseArgs } from "../cli/context.ts";
 import { withEnv } from "../cli/data.ts";
@@ -176,5 +177,94 @@ describe("destroy", () => {
     expect(await main(["destroy", "--yes", "my-brutal"], ctx)).toBe(0);
     expect(account.writes).toEqual([]);
     expect(said()).toContain("Left alone");
+  });
+});
+
+describe("deploy --check", () => {
+  /** An instance whose MCP servers answer properly only while `works(live version)`. */
+  async function served(works: (live: string) => boolean) {
+    const at = await ready();
+    const text = (said: string) =>
+      Response.json({ result: { content: [{ type: "text", text: said }] } });
+    at.ctx.fetch = async (url, init) => {
+      const key = new Headers(init?.headers).has("authorization");
+      if (!url.endsWith("/mcp")) return new Response("ok");
+      if (!key) return new Response(null, { status: 401 });
+      if (!works(at.account.live)) return new Response(null, { status: 500 });
+      return text('rep_1 "deleted": 1');
+    };
+    at.account.writes = [];
+    return at;
+  }
+
+  test("a server of Cloudflare's that doesn't know the address yet is asked again", async () => {
+    const at = await served(() => true);
+    const { fetch } = at.ctx;
+    const answers = [404, 404];
+    at.ctx.fetch = async (url, init) =>
+      new Headers(init?.headers).has("authorization") && answers.pop()
+        ? new Response("<!DOCTYPE html>", { status: 404 })
+        : fetch(url, init);
+    expect(await main(["test"], at.ctx)).toBe(0);
+    expect(answers).toEqual([]);
+    // The instance's own 404 is an answer, not a server to try again.
+    at.ctx.fetch = async (url, init) =>
+      new Headers(init?.headers).has("authorization")
+        ? new Response("Not found.", {
+            status: 404,
+            headers: { "x-content-type-options": "nosniff" },
+          })
+        : fetch(url, init);
+    expect(await main(["test"], at.ctx)).toBe(1);
+    expect(at.said()).toContain("answered 404: Not found.");
+  });
+
+  test("keeps a deploy that works", async () => {
+    const at = await served(() => true);
+    expect(await main(["deploy", "--check"], at.ctx)).toBe(0);
+    expect(at.account.writes).toEqual(["deploy"]);
+    expect(at.account.live).toBe("v2");
+  });
+
+  test("puts the version from before back when the new one fails, and fails itself", async () => {
+    const at = await served((live) => live !== "v2");
+    expect(await main(["deploy", "--check"], at.ctx)).toBe(1);
+    expect(at.account.writes).toEqual(["deploy", "deployments create"]);
+    expect(at.account.live).toBe("v1");
+    expect(at.said()).toContain("runs again, and works");
+  });
+
+  test("a deploy that never went live leaves everything as it was", async () => {
+    const at = await served(() => true);
+    at.ctx.run = async () => ({ code: 3, output: "" });
+    expect(await main(["deploy", "--check"], at.ctx)).toBe(3);
+    expect(at.account.writes).toEqual([]);
+  });
+
+  test("first installs the cf and wrangler the package was tested with", async () => {
+    const at = await served(() => true);
+    const pkg = (path: string, json: object) => at.files.set(path, JSON.stringify(json));
+    pkg("/package/package.json", {
+      version: "2.0.0",
+      peerDependencies: { cf: "2.0.0", wrangler: "5.0.0" },
+    });
+    pkg(join(at.ctx.dir, "package.json"), { dependencies: { cf: "1.0.0", wrangler: "5.0.0" } });
+    pkg(join(at.ctx.dir, "node_modules/wrangler/package.json"), { version: "5.0.0" });
+    const { run } = at.ctx;
+    const added: string[][] = [];
+    at.ctx.run = async (cmd, opts) => {
+      if (cmd[0] !== "bun") return run(cmd, opts);
+      added.push(cmd);
+      return { code: 0, output: "" };
+    };
+    expect(await main(["deploy"], at.ctx)).toBe(0);
+    expect(added).toEqual([["bun", "add", "--exact", "cf@2.0.0"]]);
+  });
+
+  test("leaves no test project behind", async () => {
+    const at = await served(() => false);
+    await main(["deploy", "--check"], at.ctx);
+    const db = at.account.dbs.get("my-brutal-accounts")?.db;
+    expect((await db?.prepare("SELECT 1 FROM projects").all())?.results).toEqual([]);
   });
 });

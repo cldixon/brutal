@@ -22,7 +22,8 @@ Use
 
 Look after
   status           The URL, the versions installed and running, the owner. Reads only
-  deploy           Deploy what is installed (--dry-run builds and checks only)
+  deploy           Deploy what is installed (--dry-run builds and checks only). --check runs the
+                   test after, and puts the version from before back if it fails
   update [version] Move to the latest version, or the one given, and deploy it
   logs             Live logs
   secrets          List secrets; secrets set <NAME> sets one
