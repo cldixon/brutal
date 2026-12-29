@@ -1,19 +1,14 @@
 ---
 
-title: Maintain over time
-label: Maintain over time
-description: Update, deploy on push, move, and remove an instance.
+title: Update and manage your instance
+label: Update and manage
+description: Update an instance, by hand or on push, then check on it, move it or remove it.
 ---
 
 Run these in the instance's folder. `bun run brutal help` lists every command.
 
 <a id="issues-in-github-and-linear"></a>To file issues from reports, see
 [GitHub and Linear](/docs/integrations).
-
-## See how it stands
-
-`bun run status` says where it is, which version runs and who owns it. `bun run logs` follows its
-live logs.
 
 ## Update
 
@@ -47,6 +42,11 @@ to `main` deploys.
 Each of those deploys is then tested, by filing, reading and deleting a report. If that fails, the
 version that ran before is put back and the run on GitHub fails, so you hear about it. Only the code
 goes back, not the database. `bun run deploy --check` does the same by hand.
+
+## See how it stands
+
+`bun run status` says where it is, which version runs and who owns it. `bun run logs` follows its
+live logs.
 
 ## Change the name or the domain
 
