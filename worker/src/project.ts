@@ -37,6 +37,10 @@ export class Project extends DurableObject {
     return this.store.list(filter);
   }
 
+  summary() {
+    return this.store.summary();
+  }
+
   update(id: string, update: ReportUpdate) {
     return this.store.update(id, update);
   }

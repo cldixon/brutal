@@ -1,8 +1,7 @@
 <script lang="ts">
 import { STATUSES } from "@brutal-ai/schema/constants";
-import ArrowLeftIcon from "@lucide/svelte/icons/arrow-left";
+import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
 import ExternalLinkIcon from "@lucide/svelte/icons/external-link";
-import TrashIcon from "@lucide/svelte/icons/trash-2";
 import { Badge } from "$lib/components/ui/badge/index.js";
 import { Button } from "$lib/components/ui/button/index.js";
 import { Input } from "$lib/components/ui/input/index.js";
@@ -66,43 +65,47 @@ const context = $derived(
 );
 const text = (v: unknown) => (typeof v === "string" ? v : JSON.stringify(v ?? null, null, 2));
 const block =
-  "bg-muted p-3 font-mono text-[0.8125rem] whitespace-pre-wrap [overflow-wrap:anywhere]";
+  "rounded-md bg-muted px-3 py-2 font-mono text-xs leading-5 whitespace-pre-wrap [overflow-wrap:anywhere]";
 </script>
 
-<a href={`/projects/${projectId}`} class="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"><ArrowLeftIcon class="size-4" /> Reports</a>
-{#if error}<p class="mt-4 font-semibold text-destructive" role="alert">{error}</p>{/if}
+<nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-muted-foreground">
+  <a href="/" class="hover:text-foreground">Projects</a>
+  <ChevronRightIcon class="size-3.5" />
+  <a href={`/projects/${projectId}`} class="hover:text-foreground">Reports</a>
+</nav>
+{#if error}<p class="mt-4 text-destructive" role="alert">{error}</p>{/if}
 {#if report}
-  <div class="mt-4 grid items-start gap-10 lg:grid-cols-[1fr_19rem]">
+  <div class="mt-4 grid items-start gap-8 lg:grid-cols-[1fr_18rem]">
     <article class="min-w-0">
       <div class="flex flex-wrap items-center gap-2">
-        <Badge>{words(report.kind)}</Badge>
+        <Badge variant="secondary">{words(report.kind)}</Badge>
         {#if report.impact}<Badge variant="outline">{words(report.impact)}</Badge>{/if}
-        {#if report.tool_name}<code class="font-mono text-sm">{report.tool_name}</code>{/if}
-        <span class="text-sm text-muted-foreground">{when(report.created_at)}</span>
+        {#if report.tool_name}<code class="font-mono text-xs">{report.tool_name}</code>{/if}
+        <span class="text-muted-foreground">{when(report.created_at)}</span>
       </div>
-      <h1 class="mt-3 text-3xl [overflow-wrap:anywhere]">{report.title}</h1>
-      <p class="mt-4 text-lg [overflow-wrap:anywhere]">{report.summary}</p>
+      <h1 class="mt-3 text-xl font-semibold [overflow-wrap:anywhere]">{report.title}</h1>
+      <p class="mt-2 text-base [overflow-wrap:anywhere]">{report.summary}</p>
 
       {#if report.details}
-        <h2 class="mt-8 mb-2 text-xl">Details</h2>
+        <h2 class="mt-7 mb-2 font-medium">Details</h2>
         <p class="whitespace-pre-wrap [overflow-wrap:anywhere]">{report.details}</p>
       {/if}
       {#if report.user_impact}
-        <h2 class="mt-8 mb-2 text-xl">What it cost the user</h2>
+        <h2 class="mt-7 mb-2 font-medium">User impact</h2>
         <p class="[overflow-wrap:anywhere]">{report.user_impact}</p>
       {/if}
 
-      <h2 class="mt-8 mb-2 text-xl">Recent tool calls</h2>
+      <h2 class="mt-7 mb-2 font-medium">Recent tool calls</h2>
       {#if calls.length === 0}
-        <p class="text-muted-foreground">None attached. The TypeScript SDK attaches them.</p>
+        <p class="text-muted-foreground">None attached.</p>
       {:else}
-        <ol class="divide-y-2 border-2">
+        <ol class="divide-y rounded-lg border">
           {#each calls as t, i (i)}
             <li class="space-y-2 p-4">
               <p class="flex flex-wrap items-center gap-2">
-                <code class="font-mono font-bold">{t.name}</code>
-                {#if t.status}<Badge variant={t.status === "error" ? "default" : "outline"}>{t.status}</Badge>{/if}
-                {#if t.latency_ms !== undefined}<span class="text-sm text-muted-foreground">{t.latency_ms} ms</span>{/if}
+                <code class="font-mono text-xs font-medium">{t.name}</code>
+                {#if t.status}<Badge variant={t.status === "error" ? "destructive" : "outline"}>{t.status}</Badge>{/if}
+                {#if t.latency_ms !== undefined}<span class="text-muted-foreground">{t.latency_ms} ms</span>{/if}
               </p>
               {#if t.args !== undefined}<pre class={block}>{text(t.args)}</pre>{/if}
               {#if t.error !== undefined || t.result !== undefined}<pre class={block}>{t.error ?? text(t.result)}</pre>{/if}
@@ -112,18 +115,18 @@ const block =
       {/if}
 
       {#if context.length}
-        <h2 class="mt-8 mb-2 text-xl">Context</h2>
+        <h2 class="mt-7 mb-2 font-medium">Context</h2>
         <dl class="grid gap-x-6 gap-y-1 sm:grid-cols-[max-content_1fr]">
           {#each context as [k, v] (k)}
-            <dt class="font-semibold">{words(k)}</dt>
-            <dd class="font-mono text-[0.8125rem] leading-6 [overflow-wrap:anywhere]">{text(v)}</dd>
+            <dt class="text-muted-foreground">{words(k)}</dt>
+            <dd class="font-mono text-xs leading-5 [overflow-wrap:anywhere]">{text(v)}</dd>
           {/each}
         </dl>
       {/if}
     </article>
 
-    <aside aria-label="Triage" class="space-y-5 border-2 p-5 lg:sticky lg:top-6">
-      <div class="space-y-1.5">
+    <aside aria-label="Triage" class="space-y-4 rounded-lg border p-4 lg:sticky lg:top-6">
+      <div class="grid gap-2">
         <Label for="status">Status</Label>
         <Select.Root type="single" value={report.status} onValueChange={(status) => update({ status })}>
           <Select.Trigger id="status" class="w-full">{words(report.status)}</Select.Trigger>
@@ -135,7 +138,7 @@ const block =
       {#if !report.issue_url}
         <CreateIssue {projectId} {reportId} onCreated={show} />
       {/if}
-      <form class="space-y-1.5" onsubmit={(e) => { e.preventDefault(); update({ issue_url: issueUrl || null }); }}>
+      <form class="grid gap-2" onsubmit={(e) => { e.preventDefault(); update({ issue_url: issueUrl || null }); }}>
         <Label for="issue">{report.issue_url ? "Issue" : "Or link an issue"}</Label>
         <div class="flex gap-2">
           <Input id="issue" type="url" bind:value={issueUrl} placeholder="https://…" />
@@ -145,7 +148,7 @@ const block =
           <a class="inline-flex items-center gap-1.5 underline underline-offset-4" href={report.issue_url} rel="noopener noreferrer" target="_blank">Open it <ExternalLinkIcon class="size-3.5" /></a>
         {/if}
       </form>
-      <Button variant="ghost" class="w-full border-t-2 border-t-border pt-1 text-destructive" onclick={remove}><TrashIcon /> Delete report</Button>
+      <div class="border-t pt-4"><Button variant="destructive" class="w-full" onclick={remove}>Delete report</Button></div>
     </aside>
   </div>
 {/if}

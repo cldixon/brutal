@@ -1,6 +1,5 @@
 <script lang="ts">
 import CheckIcon from "@lucide/svelte/icons/check";
-import KeyRoundIcon from "@lucide/svelte/icons/key-round";
 import LoaderIcon from "@lucide/svelte/icons/loader-circle";
 import { Button } from "$lib/components/ui/button/index.js";
 import * as Tabs from "$lib/components/ui/tabs/index.js";
@@ -68,78 +67,71 @@ $effect(() => {
 
 {#snippet key(kind: KeyInfo["kind"], name: string)}
   {#if secrets[kind]}
-    <p class="flex items-center gap-2 font-semibold" role="status"><CheckIcon class="size-4" /> Your new {kind} key is in it. Copy it now: it isn't shown again.</p>
+    <p class="text-muted-foreground" role="status">Your new {kind} key is filled in. Copy it now: it won't be shown again.</p>
   {:else}
-    <Button variant="outline" disabled={making} onclick={() => makeKey(kind, name)}><KeyRoundIcon /> Make a key and fill it in</Button>
+    <Button variant="outline" disabled={making} onclick={() => makeKey(kind, name)}>Create a key and fill it in</Button>
   {/if}
 {/snippet}
 
-{#snippet step(n: number, title: string)}
-  <h2 class="flex items-center gap-3 text-2xl">
-    <span class="flex size-9 shrink-0 items-center justify-center bg-foreground text-lg text-background" aria-hidden="true">{n}</span>
-    {title}
-  </h2>
-{/snippet}
+<div class="max-w-3xl space-y-8">
+  <div class="flex min-h-12 flex-wrap items-center gap-2.5 rounded-lg border px-4 py-2" role="status">
+    {#if first}
+      <CheckIcon class="size-4" />
+      <span class="min-w-0 flex-1 truncate">Receiving reports. Latest: {first.title}</span>
+      <Button variant="outline" size="sm" href={`/projects/${project.id}/reports/${first.id}`}>View</Button>
+    {:else}
+      <LoaderIcon class="size-4 text-muted-foreground motion-safe:animate-spin" />
+      <span class="text-muted-foreground">Waiting for the first report</span>
+    {/if}
+  </div>
 
-<div class="space-y-10">
   <section>
-    {@render step(1, "Give your agent the tool")}
-    <p class="mt-2 mb-4 text-muted-foreground">It gets <code class="font-mono">report_feedback</code> and nothing else. It never sees the reports.</p>
+    <h2 class="font-medium">Feedback server</h2>
+    <p class="mb-3 text-muted-foreground">For the agent using your tools. Its one tool, <code class="font-mono text-xs">report_feedback</code>, files reports and can't read them.</p>
     <Tabs.Root bind:value={way}>
-      <Tabs.List>
-        <Tabs.Trigger value="claude">Claude</Tabs.Trigger>
-        <Tabs.Trigger value="code">Claude Code</Tabs.Trigger>
-        <Tabs.Trigger value="mcp">Any MCP client</Tabs.Trigger>
-        <Tabs.Trigger value="sdk">TypeScript</Tabs.Trigger>
-        <Tabs.Trigger value="http">HTTP</Tabs.Trigger>
-      </Tabs.List>
-      <div class="mt-4 space-y-3">
+      <div class="overflow-x-auto">
+        <Tabs.List>
+          <Tabs.Trigger value="claude">Claude</Tabs.Trigger>
+          <Tabs.Trigger value="code">Claude Code</Tabs.Trigger>
+          <Tabs.Trigger value="mcp">MCP client</Tabs.Trigger>
+          <Tabs.Trigger value="sdk">TypeScript</Tabs.Trigger>
+          <Tabs.Trigger value="http">HTTP</Tabs.Trigger>
+        </Tabs.List>
+      </div>
+      <div class="mt-2 space-y-3">
         {#if way === "claude"}
-          <p>In Claude, open <a class="underline underline-offset-4" href="https://claude.ai/settings/connectors" rel="noopener noreferrer" target="_blank">Settings → Connectors</a>, add a custom connector with this URL, then pick <strong>{project.name}</strong> when it asks.</p>
+          <p>In Claude's <a class="underline underline-offset-4" href="https://claude.ai/settings/connectors" rel="noopener noreferrer" target="_blank">connector settings</a>, add a custom connector with this URL. When it asks, pick {project.name}.</p>
           <Copy text={`${origin}/feedback/mcp`} />
         {:else if way === "code"}
           <Copy text={`claude mcp add --transport http brutal ${origin}/feedback/mcp --header "Authorization: Bearer ${ingest}"`} />
         {:else if way === "mcp"}
-          <p>A remote server over streamable HTTP, with a key in its header. A client that speaks OAuth needs only the URL.</p>
+          <p>Streamable HTTP. A client that supports OAuth needs only the URL.</p>
           <Copy text={JSON.stringify({ mcpServers: { brutal: { type: "http", url: `${origin}/feedback/mcp`, headers: { Authorization: `Bearer ${ingest}` } } } }, null, 2)} />
         {:else if way === "sdk"}
-          <p>For an agent you build. It also attaches the agent's recent tool calls to each report. <a class="underline underline-offset-4" href="https://thatsbrutal.fyi/docs/connect" rel="noopener noreferrer" target="_blank">How to wrap your tools</a></p>
+          <p>Also attaches the agent's recent tool calls to each report. <a class="underline underline-offset-4" href="https://thatsbrutal.fyi/docs/connect" rel="noopener noreferrer" target="_blank">SDK docs</a></p>
           <Copy text="bun add @brutal-ai/sdk" />
           <Copy text={`import { createBrutal } from "@brutal-ai/sdk";\n\nconst brutal = createBrutal({\n  endpoint: "${origin}",\n  ingestKey: process.env.BRUTAL_INGEST_KEY,\n});`} />
           <Copy text={`BRUTAL_INGEST_KEY=${ingest}`} />
         {:else}
-          <p>From any language. Run it once to see a report arrive below.</p>
           <Copy text={`curl -X POST ${origin}/v1/reports \\\n  -H "Authorization: Bearer ${ingest}" \\\n  -H "Content-Type: application/json" \\\n  -d '{"kind":"friction","title":"Rejects 2024-25","summary":"The year filter refused a range.","tool_name":"search_parts"}'`} />
         {/if}
         {#if way !== "claude"}{@render key("ingest", NAMES[way] ?? "Agent")}{/if}
-        {#if error}<p class="font-semibold text-destructive" role="alert">{error}</p>{/if}
+        {#if error}<p class="text-destructive" role="alert">{error}</p>{/if}
       </div>
     </Tabs.Root>
   </section>
 
   <section>
-    {@render step(2, "Get the first report")}
-    <p class="mt-2 mb-4 text-muted-foreground">Use your tools through the agent as usual: it reports when one lets it down. Or have it say hello:</p>
+    <h2 class="font-medium">Test it</h2>
+    <p class="mb-3 text-muted-foreground">Ask the connected agent:</p>
     <Copy text="Use report_feedback to file one test report, so I can check that Brutal is connected." />
-    <div class="mt-4 flex min-h-14 flex-wrap items-center gap-3 border-2 px-4 py-3" role="status">
-      {#if first}
-        <CheckIcon class="size-5" />
-        <span><strong>It's working.</strong> Latest: {first.title}</span>
-        <Button class="ml-auto" href={`/projects/${project.id}/reports/${first.id}`}>Read it</Button>
-      {:else}
-        <LoaderIcon class="size-5 motion-safe:animate-spin" />
-        <span>Waiting for the first report. This page notices when it lands.</span>
-      {/if}
-    </div>
   </section>
 
   <section>
-    {@render step(3, "Let your coding agent fix it")}
-    <p class="mt-2 mb-4 text-muted-foreground">
-      A second server, for the agent that works on your code: it lists, reads and triages this
-      project's reports. In Claude, add <code class="font-mono [overflow-wrap:anywhere]">{origin}/review/mcp</code> as another connector. In Claude Code:
-    </p>
+    <h2 class="font-medium">Review server</h2>
+    <p class="mb-3 text-muted-foreground">For your coding agent: it lists, reads and triages this project's reports.</p>
     <div class="space-y-3">
+      <Copy text={`${origin}/review/mcp`} label="Copy the URL" />
       <Copy text={`claude mcp add --transport http brutal-review ${origin}/review/mcp --header "Authorization: Bearer ${read}"`} />
       {@render key("read", "Claude Code review")}
     </div>

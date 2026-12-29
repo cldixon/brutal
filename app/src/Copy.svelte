@@ -1,6 +1,7 @@
 <script lang="ts">
 import CheckIcon from "@lucide/svelte/icons/check";
 import CopyIcon from "@lucide/svelte/icons/copy";
+import { Button } from "$lib/components/ui/button/index.js";
 
 /** Text to paste somewhere else, with a button that copies it. */
 let { text, label = "Copy" }: { text: string; label?: string } = $props();
@@ -20,14 +21,9 @@ async function copy() {
 }
 </script>
 
-<div class="flex items-stretch border-2 bg-muted">
-  <pre class="min-w-0 flex-1 p-3 font-mono text-[0.8125rem] whitespace-pre-wrap [overflow-wrap:anywhere]" bind:this={block}>{text}</pre>
-  <button
-    type="button"
-    onclick={copy}
-    aria-label={copied ? "Copied" : label}
-    class="flex w-11 shrink-0 items-center justify-center border-l-2 bg-background hover:bg-foreground hover:text-background focus-visible:bg-foreground focus-visible:text-background focus-visible:outline-none"
-  >
-    {#if copied}<CheckIcon class="size-4" />{:else}<CopyIcon class="size-4" />{/if}
-  </button>
+<div class="flex min-w-0 items-start gap-1 rounded-lg border bg-muted/50 p-1">
+  <pre class="min-w-0 flex-1 px-2 py-1 font-mono text-xs leading-5 whitespace-pre-wrap [overflow-wrap:anywhere]" bind:this={block}>{text}</pre>
+  <Button variant="ghost" size="icon-sm" onclick={copy} aria-label={copied ? "Copied" : label}>
+    {#if copied}<CheckIcon />{:else}<CopyIcon />{/if}
+  </Button>
 </div>

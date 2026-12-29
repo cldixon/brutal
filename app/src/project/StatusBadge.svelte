@@ -3,7 +3,7 @@ import type { Status } from "@brutal-ai/schema/constants";
 import { Badge } from "$lib/components/ui/badge/index.js";
 import { words } from "../api";
 
-// Solid while it needs someone, outlined while it is in hand, grey once it is over.
+// Solid while it needs someone, outlined while in hand, grey once it is over.
 const LOOK: Record<Status, "default" | "outline" | "secondary"> = {
   new: "default",
   triaged: "outline",

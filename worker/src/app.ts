@@ -215,9 +215,19 @@ export function createApp(overrides: Partial<Deps> = {}) {
 
   app.get("/api/me", session, (c) => c.json({ email: c.var.user.email, version }));
 
-  app.get("/api/projects", session, async (c) =>
-    c.json({ projects: await listProjects(c.var.db, c.var.user.id) }),
-  );
+  // Each with a summary of its reports, for the projects table; null if its object can't answer.
+  app.get("/api/projects", session, async (c) => {
+    const projects = await listProjects(c.var.db, c.var.user.id);
+    const summaries = await Promise.allSettled(
+      projects.map(async (p) => deps.reports(c.env, p.id).summary()),
+    );
+    return c.json({
+      projects: projects.map((p, i) => {
+        const s = summaries[i];
+        return { ...p, reports: s?.status === "fulfilled" ? s.value : null };
+      }),
+    });
+  });
 
   const NewProject = z.object({ name: z.string().trim().min(1).max(80) });
   app.post("/api/projects", session, async (c) => {

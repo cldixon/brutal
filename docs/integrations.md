@@ -1,6 +1,6 @@
 # Integrations: issues in GitHub and Linear
 
-A person connects GitHub or Linear once (Settings → Integrations, which a report links to), then creates an issue from any report in their projects with **Create issue** on
+A person connects GitHub or Linear once (Settings → GitHub or Linear, which a report links to), then creates an issue from any report in their projects with **Create issue** on
 the report's page. The issue's link is set on the report and its status becomes `linked`.
 
 The code is `worker/src/integrations.ts` (routes, providers, token sealing) and

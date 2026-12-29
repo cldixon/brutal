@@ -1,9 +1,10 @@
 <script lang="ts">
 import { IMPACTS, KINDS, STATUSES } from "@brutal-ai/schema/constants";
-import { Badge } from "$lib/components/ui/badge/index.js";
 import { Button } from "$lib/components/ui/button/index.js";
 import * as Select from "$lib/components/ui/select/index.js";
-import { api, message, type Project, type Report, when, words } from "../api";
+import * as Table from "$lib/components/ui/table/index.js";
+import { ago, api, message, type Project, type Report, when, words } from "../api";
+import Empty from "../Empty.svelte";
 import { navigate, route } from "../router.svelte";
 import StatusBadge from "./StatusBadge.svelte";
 
@@ -56,13 +57,13 @@ const at = (change: Record<string, string | null>) => {
 </script>
 
 {#if reports?.length === 0 && filters.size === 0}
-  <div class="border-2 border-dashed px-6 py-12 text-center">
-    <h2 class="text-2xl">No complaints. Suspicious.</h2>
-    <p class="mt-2 mb-5 text-muted-foreground">Nothing has been reported yet. Is an agent connected?</p>
-    <Button size="lg" href={`/projects/${project.id}/connect`}>Connect an agent</Button>
+  <div class="rounded-lg border">
+    <Empty title="No reports yet" about="Reports show up here once an agent files one.">
+      <Button variant="outline" href={`/projects/${project.id}/connect`}>Connect an agent</Button>
+    </Empty>
   </div>
 {:else}
-  <div class="flex flex-wrap items-center gap-2">
+  <div class="mb-3 flex flex-wrap items-center gap-2">
     {#each FILTERS as f (f.name)}
       {@const value = filters.get(f.name) ?? ANY}
       <Select.Root type="single" {value} onValueChange={(v) => navigate(at({ [f.name]: v === ANY ? null : v }), true)}>
@@ -76,30 +77,46 @@ const at = (change: Record<string, string | null>) => {
     {#if filters.size}<Button variant="ghost" href={`/projects/${project.id}`}>Clear</Button>{/if}
   </div>
 
-  {#if reports?.length === 0}
-    <p class="mt-4 border-2 border-dashed px-4 py-3 text-muted-foreground">No reports match.</p>
-  {:else if reports}
-    <ul class="mt-4 divide-y-2 border-2">
-      {#each reports as r (r.id)}
-        <li>
-          <a href={`/projects/${project.id}/reports/${r.id}`} class="flex flex-wrap items-start gap-x-4 gap-y-2 px-4 py-3 hover:bg-muted focus-visible:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-4">
-            <div class="min-w-0 flex-1 basis-72">
-              <p class="font-bold [overflow-wrap:anywhere]">{r.title}</p>
-              <p class="mt-0.5 text-sm text-muted-foreground">
-                {#if r.tool_name}<code class="mr-1.5 font-mono text-foreground">{r.tool_name}</code>{/if}{[r.kind, r.impact].filter((v) => v != null).map(words).join(" · ")} · {when(r.created_at)}
-              </p>
-            </div>
-            <StatusBadge status={r.status} />
-          </a>
-        </li>
-      {/each}
-    </ul>
+  {#if reports}
+    <div class="overflow-hidden rounded-lg border">
+      {#if reports.length === 0}
+        <Empty title="No matching reports" about="Try fewer filters." />
+      {:else}
+        <Table.Root>
+          <Table.Header>
+            <Table.Row class="bg-muted/50 hover:bg-muted/50">
+              <Table.Head class="pl-4">Report</Table.Head>
+              <Table.Head class="max-md:hidden">Tool</Table.Head>
+              <Table.Head class="max-md:hidden">Kind</Table.Head>
+              <Table.Head class="max-md:hidden">Impact</Table.Head>
+              <Table.Head>Status</Table.Head>
+              <Table.Head class="pr-4">Filed</Table.Head>
+            </Table.Row>
+          </Table.Header>
+          <Table.Body>
+            {#each reports as r (r.id)}
+              <!-- The title's link covers the row. -->
+              <Table.Row class="relative h-11">
+                <Table.Cell class="w-1/2 max-w-0 truncate pl-4">
+                  <a class="font-medium outline-none after:absolute after:inset-0 focus-visible:underline" href={`/projects/${project.id}/reports/${r.id}`}>{r.title}</a>
+                </Table.Cell>
+                <Table.Cell class="max-w-40 truncate font-mono text-xs max-md:hidden">{r.tool_name ?? ""}</Table.Cell>
+                <Table.Cell class="max-md:hidden">{words(r.kind)}</Table.Cell>
+                <Table.Cell class="max-md:hidden">{r.impact ? words(r.impact) : ""}</Table.Cell>
+                <Table.Cell><StatusBadge status={r.status} /></Table.Cell>
+                <Table.Cell class="pr-4 text-muted-foreground" title={when(r.created_at)}>{ago(r.created_at)}</Table.Cell>
+              </Table.Row>
+            {/each}
+          </Table.Body>
+        </Table.Root>
+      {/if}
+    </div>
     {#if next || filters.has("before")}
-      <div class="mt-4 flex gap-2">
+      <div class="mt-3 flex justify-end gap-2">
         {#if filters.has("before")}<Button variant="outline" href={at({})}>Newest</Button>{/if}
         {#if next}<Button variant="outline" href={at({ before: next })}>Older</Button>{/if}
       </div>
     {/if}
   {/if}
 {/if}
-{#if error}<p class="mt-4 font-semibold text-destructive" role="alert">{error}</p>{/if}
+{#if error}<p class="mt-4 text-destructive" role="alert">{error}</p>{/if}

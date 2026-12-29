@@ -138,6 +138,12 @@ export interface ReportPage {
   next: string | null;
 }
 
+export interface ReportSummary {
+  total: number;
+  new: number;
+  last: string | null;
+}
+
 export class ReportStore {
   constructor(private sql: Sql) {
     this.sql.run("CREATE TABLE IF NOT EXISTS _schema (version INTEGER NOT NULL)");
@@ -214,6 +220,15 @@ export class ReportStore {
     return { reports: page, next: rows.length > limit ? (page.at(-1)?.id ?? null) : null };
   }
 
+  /** How many reports there are, how many are still new, and when the last one came. */
+  summary(): ReportSummary {
+    const row = this.sql.all<ReportSummary>(
+      `SELECT COUNT(*) AS total, COUNT(CASE WHEN status = 'new' THEN 1 END) AS new,
+         MAX(created_at) AS last FROM reports`,
+    )[0];
+    return row ?? { total: 0, new: 0, last: null };
+  }
+
   update(id: string, update: ReportUpdate): Report | null {
     const sets: string[] = [];
     const args: unknown[] = [];
@@ -281,6 +296,7 @@ export interface ProjectReports {
   insert(input: ReportInput, keyId: string | null): Promise<Report>;
   get(id: string): Promise<Report | null>;
   list(filter?: ReportFilter): Promise<ReportPage>;
+  summary(): Promise<ReportSummary>;
   update(id: string, update: ReportUpdate): Promise<Report | null>;
   delete(id: string): Promise<boolean>;
   deleteConversation(conversationId: string): Promise<number>;

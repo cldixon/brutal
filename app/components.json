@@ -10,6 +10,6 @@
   },
   "typescript": true,
   "registry": "https://www.shadcn-svelte.com/registry",
-  "style": "lyra",
+  "style": "nova",
   "iconLibrary": "lucide"
 }

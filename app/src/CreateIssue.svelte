@@ -78,7 +78,7 @@ const install = $derived(
 const label = (i: Integration) => `${nameOf(i.provider)} · ${i.account}`;
 </script>
 
-<form class="space-y-1.5" onsubmit={create}>
+<form class="grid gap-2" onsubmit={create}>
   <Label for="connection">Create an issue</Label>
   {#if integrations.length > 0}
     <Select.Root type="single" value={integration} onValueChange={pick}>
@@ -100,9 +100,9 @@ const label = (i: Integration) => `${nameOf(i.provider)} · ${i.account}`;
       </Select.Root>
     {/if}
     <Button type="submit" class="w-full" disabled={busy || !target}>{busy ? "Creating…" : "Create issue"}</Button>
-    {#if install}<a class="text-sm underline underline-offset-4" href={install} rel="noopener noreferrer" target="_blank">Install the app on more repositories</a>{/if}
+    {#if install}<a class="underline underline-offset-4" href={install} rel="noopener noreferrer" target="_blank">Install the app on more repositories</a>{/if}
   {:else if providers.length > 0}
-    <Button variant="outline" class="w-full" onclick={() => navigate("#settings/integrations")}>Connect GitHub or Linear</Button>
+    <Button variant="outline" class="w-full" onclick={() => navigate("#settings/github")}>Connect a tracker</Button>
   {/if}
-  {#if error}<p class="font-semibold text-destructive" role="alert">{error}</p>{/if}
+  {#if error}<p class="text-destructive" role="alert">{error}</p>{/if}
 </form>

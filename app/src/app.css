@@ -1,7 +1,7 @@
 /*
- * The web app's look: Tailwind and shadcn-svelte's components (src/lib/components/ui) on
- * @brutal-ai/design's tokens. Black on white, square corners, two-pixel rules, Archivo Black for
- * headings, and the wordmark's extrusion on the few things to act on.
+ * The web app: Tailwind and shadcn-svelte's components (src/lib/components/ui), kept as they come:
+ * its Nova style in neutral greys. It is an admin console, so it stays quiet: the system's font,
+ * thin borders, no display type. The wordmark in the header is the one loud thing.
  */
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -10,27 +10,26 @@
 /* Light only: the components' dark styles apply under .dark, which nothing sets. */
 @custom-variant dark (&:is(.dark *));
 
-/* The names shadcn-svelte's components use. */
 :root {
-  --radius: 0rem;
-  --background: var(--brutal-color-paper);
-  --foreground: var(--brutal-color-ink);
-  --card: var(--brutal-color-paper);
-  --card-foreground: var(--brutal-color-ink);
-  --popover: var(--brutal-color-paper);
-  --popover-foreground: var(--brutal-color-ink);
-  --primary: var(--brutal-color-ink);
-  --primary-foreground: var(--brutal-color-paper);
-  --secondary: var(--brutal-color-tint);
-  --secondary-foreground: var(--brutal-color-ink);
-  --muted: var(--brutal-color-tint);
-  --muted-foreground: var(--brutal-color-muted);
-  --accent: var(--brutal-color-tint);
-  --accent-foreground: var(--brutal-color-ink);
-  --destructive: #b00020;
-  --border: var(--brutal-color-ink);
-  --input: var(--brutal-color-ink);
-  --ring: var(--brutal-color-ink);
+  --radius: 0.5rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.5 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.88 0 0);
+  --ring: oklch(0.708 0 0);
 }
 
 @theme inline {
@@ -52,37 +51,21 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: 0rem;
-  --radius-md: 0rem;
-  --radius-lg: 0rem;
-  --radius-xl: 0rem;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
   --font-sans: var(--brutal-font-body);
   --font-mono: var(--brutal-font-mono);
-  --font-display: var(--brutal-font-display);
-}
-
-/* The wordmark's extrusion, for boxes: solid ink, down and to the right. */
-@utility extrude {
-  box-shadow:
-    1px 1px 0 var(--foreground),
-    2px 2px 0 var(--foreground),
-    3px 3px 0 var(--foreground),
-    4px 4px 0 var(--foreground),
-    5px 5px 0 var(--foreground),
-    6px 6px 0 var(--foreground);
+  --font-heading: var(--brutal-font-body);
 }
 
 @layer base {
   * {
-    @apply border-border;
+    @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground font-sans text-[0.9375rem] leading-normal;
-  }
-  h1,
-  h2,
-  h3 {
-    @apply font-display leading-tight;
+    @apply bg-background text-foreground font-sans text-sm antialiased;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
