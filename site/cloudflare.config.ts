@@ -9,7 +9,8 @@ export default defineConfig({
     observability: { enabled: true },
     domains: ["thatsbrutal.fyi"],
     workersDev: false,
-    previewUrls: false,
+    // Each pull request gets its own copy on workers.dev (site.yml); production is the domain only.
+    previewUrls: true,
     // The Worker sees every request first: it adds the security headers and picks markdown.
     assets: { runWorkerFirst: true, notFoundHandling: "404-page" },
     env: { ASSETS: bindings.assets() },

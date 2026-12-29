@@ -1,8 +1,8 @@
 ---
 
-title: Install
-label: Install
-description: Set up your own Brutal instance on Cloudflare, by hand or by handing this page to a coding agent.
+title: Deploy
+label: Deploy
+description: Deploy your own Brutal instance on Cloudflare, by hand or by handing this page to a coding agent.
 order: 2
 ---
 
@@ -12,7 +12,7 @@ It takes a minute or two.
 To have a coding agent do it, give it this line. The page it names is this one, as markdown:
 
 ```
-Read https://thatsbrutal.fyi/docs/install.md and set up Brutal in my Cloudflare account.
+Read https://thatsbrutal.fyi/docs/deploy.md and set up Brutal in my Cloudflare account.
 ```
 
 ## What you need

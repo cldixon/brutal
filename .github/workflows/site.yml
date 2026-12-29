@@ -1,23 +1,88 @@
----
 name: Site
-# Deploys thatsbrutal.fyi, the landing page and docs (site/). By hand only for now: the first run
-# takes the domain over from the hosted app's Worker, `brutal`. After that, add a push trigger on
-# main for site/** and packages/design/**.
+# thatsbrutal.fyi, the landing page and docs (site/): deployed when a change to it reaches main.
+# A pull request that changes it gets its own copy at pr-<number>-brutal-site.<account>.workers.dev
+# (a Worker Preview), linked in one comment and deleted when the pull request closes.
 on:
+  push:
+    branches: [main]
+    paths: &paths
+      - site/**
+      - packages/design/**
+      - bun.lock
+      - .github/workflows/site.yml
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    paths: *paths
   workflow_dispatch:
+permissions:
+  contents: read
 concurrency:
-  group: site
+  group: site-${{ github.event.pull_request.number || 'production' }}
   cancel-in-progress: false
 env:
   CF_SEND_TELEMETRY: "false"
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bun run --cwd site deploy
+
+  # Not for forks: their pull requests never get the token.
+  preview:
+    if: >-
+      github.event_name == 'pull_request' && github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run --cwd site build
+      - name: Deploy the preview
+        id: preview
+        working-directory: site
+        run: |
+          bunx cf previews deploy "pr-$PR" | tee preview.json
+          echo "url=$(jq -er '.preview_urls[0]' preview.json)" >> "$GITHUB_OUTPUT"
+      # A new address answers 404 from some of Cloudflare's servers for a while.
+      - name: Wait until it answers
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          URL: ${{ steps.preview.outputs.url }}
+        run: |
+          good=0
+          for _ in $(seq 60); do
+            if curl -fsS -o /dev/null "$URL/docs"; then good=$((good + 1)); else good=0; fi
+            if [ "$good" = 5 ]; then exit 0; fi
+            sleep 2
+          done
+          echo "::error::$URL doesn't answer steadily"
+          exit 1
+      - name: Link it on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.preview.outputs.url }}
+        run: |
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none \
+            --body "Site preview: $URL (commit ${{ github.event.pull_request.head.sha }})"
+
+  cleanup:
+    if: >-
+      github.event_name == 'pull_request' && github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bunx cf previews delete "pr-${{ github.event.pull_request.number }}" --worker brutal-site --force
+        working-directory: site

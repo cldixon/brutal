@@ -15,11 +15,23 @@ export const HEADERS: Record<string, string> = {
   "Referrer-Policy": "strict-origin-when-cross-origin",
 };
 
+/** The deploy page's address until December 2026. Packages on npm still link to it. */
+const MOVED = /^\/docs\/install(\.md|\/)?$/;
+
 const DOCS_PAGE = /^\/docs(\/[a-z-]+)?\/?$/;
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    const moved = MOVED.exec(url.pathname);
+    if (moved) {
+      url.pathname = `/docs/deploy${moved[1] === ".md" ? ".md" : ""}`;
+      // The body is for an agent whose client doesn't follow redirects.
+      return new Response(`This page is now ${url}\n`, {
+        status: 301,
+        headers: { ...HEADERS, "Content-Type": "text/plain; charset=utf-8", Location: `${url}` },
+      });
+    }
     const page = DOCS_PAGE.test(url.pathname);
     if (page && request.headers.get("Accept")?.includes("text/markdown")) {
       url.pathname = `${url.pathname.replace(/\/$/, "")}.md`;

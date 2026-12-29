@@ -1,7 +1,7 @@
 ---
 name: CI
-# Checks only: nothing here deploys. thatsbrutal.fyi is deployed by site.yml, the npm packages by
-# release.yml, and each instance from its own repository.
+# Checks only: nothing here deploys. thatsbrutal.fyi and its previews are deployed by site.yml, the
+# npm packages by release.yml, and each instance from its own repository.
 on:
   pull_request:
   push:
