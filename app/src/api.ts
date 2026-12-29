@@ -54,6 +54,13 @@ export interface Me {
   /** The Brutal version this instance runs. */
   version: string;
 }
+/** Whether a newer Brutal is out (worker/src/updates.ts). */
+export interface Update {
+  latest: string | null;
+  available: boolean;
+  notes: string | null;
+  pull_requests: string | null;
+}
 export interface Connection {
   id: string;
   client: string;

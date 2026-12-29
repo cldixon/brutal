@@ -9,7 +9,7 @@ import * as Dialog from "$lib/components/ui/dialog/index.js";
 import { Input } from "$lib/components/ui/input/index.js";
 import Apps from "../access/Apps.svelte";
 import Keys from "../access/Keys.svelte";
-import { api, type Me, message, type Project } from "../api";
+import { api, type Me, message, type Project, type Update } from "../api";
 import BrandIcon from "../BrandIcon.svelte";
 import { navigate, route } from "../router.svelte";
 import Appearance from "./Appearance.svelte";
@@ -21,7 +21,7 @@ import Provider from "./Provider.svelte";
  * (#settings/github), so a link or a return from GitHub lands on the right section. A new section
  * is an entry in GROUPS (`find` holds the words it can be searched by) and its content below.
  */
-let { me, signOut }: { me: Me; signOut: () => void } = $props();
+let { me, update, signOut }: { me: Me; update: Update | null; signOut: () => void } = $props();
 
 const GROUPS = [
   {
@@ -143,7 +143,7 @@ $effect(() => {
       <h2 class="mb-4 text-lg font-semibold">{section.name}</h2>
       {#if error}<p class="text-destructive" role="alert">{error}</p>{/if}
       {#if section.id === "general"}
-        <General {me} {signOut} />
+        <General {me} {update} {signOut} />
       {:else if section.id === "appearance"}
         <Appearance />
       {:else if section.id === "keys"}
