@@ -10,7 +10,7 @@ const { Content } = doc;
 const next = docs[docs.indexOf(doc) + 1];
 ---
 
-<Base title={`${doc.title} · Brutal`} description={doc.description} markdown={`${doc.path}.md`}>
+<Base title={`${doc.title} · Brutal`} description={doc.description} markdown={`${doc.path}.md`} docs>
   <nav class="docs-nav" aria-label="Docs">
     {docs.map((d) => <a href={d.path} aria-current={d.path === doc.path ? "page" : undefined}>{d.label}</a>)}
   </nav>
