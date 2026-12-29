@@ -1,10 +1,10 @@
 <script lang="ts">
 import { IMPACTS, KINDS, STATUSES } from "@brutal-ai/schema/constants";
+import Empty from "$lib/components/Empty.svelte";
 import { Button } from "$lib/components/ui/button/index.js";
 import * as Select from "$lib/components/ui/select/index.js";
 import * as Table from "$lib/components/ui/table/index.js";
 import { ago, api, message, type Project, type Report, when, words } from "../api";
-import Empty from "../Empty.svelte";
 import { navigate, route } from "../router.svelte";
 import StatusBadge from "./StatusBadge.svelte";
 

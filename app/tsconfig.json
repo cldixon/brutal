@@ -4,7 +4,7 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["@types/bun", "vite/client"],
     "verbatimModuleSyntax": true,
-    "paths": { "$lib": ["./src/lib"], "$lib/*": ["./src/lib/*"] }
+    "paths": { "$lib": ["../packages/design/src/lib"], "$lib/*": ["../packages/design/src/lib/*"] }
   },
   "include": ["src/**/*.ts", "src/**/*.svelte", "vite.config.ts"]
 }

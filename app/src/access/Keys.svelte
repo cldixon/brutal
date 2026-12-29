@@ -1,8 +1,8 @@
 <script lang="ts">
+import Empty from "$lib/components/Empty.svelte";
 import { Button } from "$lib/components/ui/button/index.js";
 import * as Table from "$lib/components/ui/table/index.js";
 import { date, message, type Project } from "../api";
-import Empty from "../Empty.svelte";
 import { loadKeys, type ProjectKey, revokeKey } from "./access";
 import NewKey from "./NewKey.svelte";
 

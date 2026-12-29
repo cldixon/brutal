@@ -1,10 +1,10 @@
 <script lang="ts">
+import Copy from "$lib/components/Copy.svelte";
+import Row from "$lib/components/Row.svelte";
 import { Button } from "$lib/components/ui/button/index.js";
 import { api, date, message } from "../api";
-import Copy from "../Copy.svelte";
 import { confirm } from "../confirm.svelte";
 import { connectUrl, type Integration, loadIntegrations, type ProviderInfo } from "../integrations";
-import Row from "../Row.svelte";
 import { route } from "../router.svelte";
 
 /** One issue tracker: its connections, or the steps that make it available. */

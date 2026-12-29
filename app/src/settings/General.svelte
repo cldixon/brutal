@@ -1,8 +1,8 @@
 <script lang="ts">
+import Copy from "$lib/components/Copy.svelte";
+import Row from "$lib/components/Row.svelte";
 import { Button } from "$lib/components/ui/button/index.js";
 import type { Me, Update } from "../api";
-import Copy from "../Copy.svelte";
-import Row from "../Row.svelte";
 
 let { me, update, signOut }: { me: Me; update: Update | null; signOut: () => void } = $props();
 </script>

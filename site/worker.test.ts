@@ -24,7 +24,9 @@ test("a docs page is markdown for a client that asks for it", async () => {
 
 test("every answer has the security headers, and docs vary by Accept", async () => {
   const r = await get("/docs/deploy");
-  expect(r.headers.get("Content-Security-Policy")).toContain("default-src 'none'");
+  expect(r.headers.get("Content-Security-Policy")).toContain(
+    "default-src 'none'; script-src 'self'",
+  );
   expect(r.headers.get("Vary")).toBe("Accept");
 });
 

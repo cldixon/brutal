@@ -1,11 +1,11 @@
 <script lang="ts">
+import Copy from "$lib/components/Copy.svelte";
 import { Button } from "$lib/components/ui/button/index.js";
 import * as Dialog from "$lib/components/ui/dialog/index.js";
 import { Input } from "$lib/components/ui/input/index.js";
 import { Label } from "$lib/components/ui/label/index.js";
 import * as Select from "$lib/components/ui/select/index.js";
 import { api, type KeyInfo, message, type Project } from "../api";
-import Copy from "../Copy.svelte";
 
 /** Makes a key and shows it once. With several projects to choose from, it asks which. */
 let {
