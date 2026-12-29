@@ -25,8 +25,8 @@ export class Project extends DurableObject {
     this.store = new ReportStore(handle);
   }
 
-  insert(input: ReportInput, keyId: string | null, id: string) {
-    return this.store.insert(input, keyId, id);
+  insert(input: ReportInput, keyId: string | null, id: string, requestId: string | null = null) {
+    return this.store.insert(input, keyId, id, requestId);
   }
 
   get(id: string) {
@@ -51,6 +51,10 @@ export class Project extends DurableObject {
 
   deleteConversation(conversationId: string) {
     return this.store.deleteConversation(conversationId);
+  }
+
+  deleteUser(userId: string) {
+    return this.store.deleteUser(userId);
   }
 
   retention() {

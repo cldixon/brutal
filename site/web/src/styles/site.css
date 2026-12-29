@@ -123,7 +123,7 @@ h2 {
 /* One block in four cells, extruded as the wordmark is; the page you are on is solid ink. */
 .docs-nav {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 2px;
   margin-top: var(--brutal-space-5);
   border: 2px solid var(--brutal-color-ink);
@@ -166,6 +166,9 @@ h2 {
 @media (max-width: 34rem) {
   .docs-nav {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .docs-nav a:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
 /* The next page, at the end of each. */

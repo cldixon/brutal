@@ -52,12 +52,14 @@ export function harness(env: Record<string, unknown> = {}, deps: Partial<Deps> =
         return arg;
       };
       return {
-        insert: async (input, keyId) => s.insert(rpc(input), keyId),
+        insert: async (input, keyId, requestId) =>
+          s.insert(rpc(input), keyId, undefined, requestId),
         get: async (id) => s.get(id),
         list: async (filter) => s.list(rpc(filter)),
         summary: async () => s.summary(),
         update: async (id, update) => s.update(id, rpc(update)),
         delete: async (id) => s.delete(id),
+        deleteUser: async (userId) => s.deleteUser(userId),
         deleteConversation: async (conversationId) => s.deleteConversation(conversationId),
         retention: async () => s.retention(),
         setRetention: async (days) => s.setRetention(days),

@@ -7,6 +7,7 @@ export type ProjectStub = Omit<ProjectReports, "insert"> & {
     input: ReportInput,
     keyId: string | null,
     id: string,
+    requestId: string | null,
   ): ReturnType<ProjectReports["insert"]>;
 };
 
@@ -50,9 +51,9 @@ export function projectReports(
     }
   };
   return {
-    insert: (input, keyId) => {
+    insert: (input, keyId, requestId = null) => {
       const id = newId("rep");
-      return call((s) => s.insert(input, keyId, id));
+      return call((s) => s.insert(input, keyId, id, requestId));
     },
     get: (id) => call((s) => s.get(id)),
     list: (filter?: ReportFilter) => call((s) => s.list(filter)),
@@ -60,6 +61,7 @@ export function projectReports(
     update: (id, update) => call((s) => s.update(id, update)),
     delete: (id) => call((s) => s.delete(id)),
     deleteConversation: (id) => call((s) => s.deleteConversation(id)),
+    deleteUser: (id) => call((s) => s.deleteUser(id)),
     retention: () => call((s) => s.retention()),
     setRetention: (days) => call((s) => s.setRetention(days)),
   };

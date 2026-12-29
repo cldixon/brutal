@@ -186,7 +186,7 @@ function includes<T extends string>(list: readonly T[], value: string | undefine
 /** Everything a report says, for content checks; anything not an object as its JSON. */
 export function reportText(report: unknown): string {
   if (typeof report !== "object" || report === null) return JSON.stringify(report) ?? "";
-  return ["tool_name", "title", "summary", "details", "user_impact"]
+  return ["tool_name", "title", "summary", "details", "tool_input", "tool_output"]
     .map((key) => field(report, key) ?? "")
     .filter(Boolean)
     .join("\n");

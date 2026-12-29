@@ -80,13 +80,21 @@ How an instance works:
   body (`worker/src/issue-body.ts`, pure, for clustering to reuse) makes report text inert: no
   mentions, issue references, images or HTML, and fences it cannot close.
 - **Deletion and retention** (#18): a read key deletes a report (`DELETE /v1/reports/:id`) or a
-  conversation's (`DELETE /v1/reports?conversation_id=…`), as does the review server's
+  conversation's (`DELETE /v1/reports?conversation_id=…`) or a user's (`?user_id=…`), as does the review server's
   `delete_report` and the owner in the app; a project's retention (null, or 1 to 3650 days) lives
   in its own SQLite (`settings`), and setting one arms the `Project` DO's daily alarm, which runs
   `ReportStore.prune` and re-arms while a retention is set. Projects can't be deleted yet.
+- **Filing from someone's own MCP server** (`packages/sdk`, `docs/mcp-servers.md` on the site, which an
+  agent must be able to follow with nothing else: change it with the code): `brutal.mcpTool({ product,
+  guidance })` gives a tool to register, or null with no address and key; `brutal.report()` is for a
+  tool of the developer's own. Neither may throw. `POST /v1/reports` answers `{ id, message, ignored? }`
+  (`message` is the agent's line), stores a repeated `Idempotency-Key` once (`request_id`), and takes
+  the sender's own fields in `context.metadata`. Report fields are a public contract: only add optional
+  ones. `/v1/openapi.json` (`worker/src/openapi.ts`) describes every `/v1` route; a test compares them.
 - **Rate limits on filing** (`worker/src/limits.ts`, issue #10): two Rate Limiting bindings,
   `REPORT_KEY_LIMITER` (30 a minute per key or connection) and
-  `REPORT_CONVERSATION_LIMITER` (5 a minute per `project:conversation_id`, HTTP only; both ids are
+  `REPORT_CONVERSATION_LIMITER` (5 a minute per `project:conversation_id` and per
+  `project:user:user_id`, HTTP only; both ids are
   derived from the Worker's name, so instances in one account don't share them), checked after validation and before storing on
   `POST /v1/reports` and `report_feedback` only. Over a limit nothing is stored: HTTP is a 429
   with `Retry-After`, MCP answers `TOOL_NOT_RECORDED` (never an error). No binding, no limit; a

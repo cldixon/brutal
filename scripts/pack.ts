@@ -107,6 +107,7 @@ for (const pkg of PACKAGES) {
     target: "browser",
     naming: "[name].js",
     external: Object.keys(pkg.dependencies),
+    define: { BRUTAL_SDK_VERSION: JSON.stringify(version) },
   });
   if (!result.success) throw new AggregateError(result.logs, `Couldn't bundle ${pkg.name}`);
   // Declarations, from the package's own folder, where the isolated linker put its dependencies.

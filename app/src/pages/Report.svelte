@@ -61,8 +61,11 @@ async function remove() {
 
 const calls = $derived(report?.context.recent_tool_calls ?? []);
 const context = $derived(
-  Object.entries(report?.context ?? {}).filter(([k]) => k !== "recent_tool_calls"),
+  Object.entries(report?.context ?? {}).filter(
+    ([k]) => k !== "recent_tool_calls" && k !== "metadata",
+  ),
 );
+const metadata = $derived(Object.entries(report?.context.metadata ?? {}));
 const text = (v: unknown) => (typeof v === "string" ? v : JSON.stringify(v ?? null, null, 2));
 const block =
   "rounded-md bg-muted px-3 py-2 font-mono text-xs leading-5 whitespace-pre-wrap [overflow-wrap:anywhere]";
@@ -89,6 +92,14 @@ const block =
       {#if report.details}
         <h2 class="mt-7 mb-2 font-medium">Details</h2>
         <p class="whitespace-pre-wrap [overflow-wrap:anywhere]">{report.details}</p>
+      {/if}
+      {#if report.tool_input}
+        <h2 class="mt-7 mb-2 font-medium">Tool input</h2>
+        <pre class={block}>{report.tool_input}</pre>
+      {/if}
+      {#if report.tool_output}
+        <h2 class="mt-7 mb-2 font-medium">Tool output</h2>
+        <pre class={block}>{report.tool_output}</pre>
       {/if}
       {#if report.user_impact}
         <h2 class="mt-7 mb-2 font-medium">User impact</h2>
@@ -119,6 +130,15 @@ const block =
         <dl class="grid gap-x-6 gap-y-1 sm:grid-cols-[max-content_1fr]">
           {#each context as [k, v] (k)}
             <dt class="text-muted-foreground">{words(k)}</dt>
+            <dd class="font-mono text-xs leading-5 [overflow-wrap:anywhere]">{text(v)}</dd>
+          {/each}
+        </dl>
+      {/if}
+      {#if metadata.length}
+        <h2 class="mt-7 mb-2 font-medium">Metadata</h2>
+        <dl class="grid gap-x-6 gap-y-1 sm:grid-cols-[max-content_1fr]">
+          {#each metadata as [k, v] (k)}
+            <dt class="text-muted-foreground [overflow-wrap:anywhere]">{k}</dt>
             <dd class="font-mono text-xs leading-5 [overflow-wrap:anywhere]">{text(v)}</dd>
           {/each}
         </dl>
