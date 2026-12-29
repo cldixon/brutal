@@ -3,6 +3,7 @@ import {
   Context,
   METADATA_LIMITS,
   ReportInput,
+  TEXT_LIMITS,
   TOOL_DESCRIPTION,
   toolDefinition,
   toolDescription,
@@ -10,9 +11,21 @@ import {
 
 test("the agent's part is small and the context is optional", () => {
   expect(ReportInput.safeParse({ kind: "bug", title: "t", summary: "s" }).success).toBe(true);
-  expect(ReportInput.safeParse({ kind: "bug", title: "x".repeat(101), summary: "s" }).success).toBe(
-    false,
+  expect(ReportInput.safeParse({ kind: "bug", title: "", summary: "s" }).success).toBe(false);
+});
+
+test("text over a limit is cut, not refused, and the JSON Schema has no maxLength", () => {
+  const long = Object.fromEntries(Object.keys(TEXT_LIMITS).map((k) => [k, "x".repeat(20_000)]));
+  const cut = ReportInput.parse({ kind: "bug", ...long });
+  for (const [field, max] of Object.entries(TEXT_LIMITS)) {
+    const value = cut[field as keyof typeof TEXT_LIMITS];
+    expect(value).toHaveLength(max);
+    expect(value).toEndWith("x…");
+  }
+  expect(ReportInput.parse({ kind: "bug", title: "x".repeat(100), summary: "s" }).title).toBe(
+    "x".repeat(100),
   );
+  expect(JSON.stringify(toolDefinition().input_schema)).not.toContain("maxLength");
 });
 
 test("the tool's JSON Schema has no integration fields", () => {

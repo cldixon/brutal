@@ -12,6 +12,10 @@ import { createBrutal, type McpToolOptions, TOOL_NAME, TOOL_VERSION } from "./in
 
 /** mcpTool in real MCP servers, v1 and v2 of the SDK, each called by its own client. */
 
+/** Longer than the title and summary may be: the MCP SDK checks the input before the handler. */
+const LONG = { kind: "bug", title: "x".repeat(150), summary: "y".repeat(700) };
+const CUT = { title: `${"x".repeat(99)}…`, summary: `${"y".repeat(499)}…` };
+
 const INPUT = { kind: "bug", title: "t", summary: "s", tool_name: "search" };
 
 function brutalAt(posted: Record<string, unknown>[], status = 201) {
@@ -82,6 +86,9 @@ test("v1 of the MCP SDK: listed with the product's wording, and files a report",
       sdk: "@brutal-ai/sdk",
     },
   });
+  const long = await client.callTool({ name: TOOL_NAME, arguments: LONG });
+  expect(long.isError).toBeFalsy();
+  expect(posted[1]).toMatchObject(CUT);
   const { tool_version } = (posted[0] as { context: { tool_version: string } }).context;
   expect(tool_version).toMatch(new RegExp(`^${TOOL_VERSION}\\+[0-9a-f]{8}$`));
 });
@@ -133,4 +140,7 @@ test("v2 of the MCP SDK: the client names itself in every request", async () => 
   expect(posted[0]).toMatchObject({
     context: { client_name: "claude-code", client_version: "2.2.0" },
   });
+  const long = await client.callTool({ name: TOOL_NAME, arguments: LONG });
+  expect(long.isError).toBeFalsy();
+  expect(posted[1]).toMatchObject(CUT);
 });

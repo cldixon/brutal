@@ -13,27 +13,45 @@ import { IMPACTS, KINDS, STATUSES, type Status } from "./constants.js";
 // With its extension: the published declarations must resolve under Node's own module resolution.
 export * from "./constants.js";
 
+/** The most characters kept of each of the agent's text fields. */
+export const TEXT_LIMITS = {
+  title: 100,
+  summary: 500,
+  details: 10_000,
+  tool_name: 200,
+  tool_input: 4000,
+  tool_output: 4000,
+} as const;
+
+/** Text cut to `max` characters, the last then an ellipsis. */
+export const cutText = (text: string, max: number): string =>
+  text.length > max ? `${text.slice(0, max - 1)}…` : text;
+
+/**
+ * One of those fields. Longer text is cut, never refused: models can't count characters, and
+ * whatever checks a tool's input before its handler runs (the MCP SDK, for one) would answer the
+ * agent with an error and lose the report. So the JSON Schema has no `maxLength` either.
+ */
+const text = (field: keyof typeof TEXT_LIMITS) =>
+  z.string().overwrite((value) => cutText(value, TEXT_LIMITS[field]));
+
 /** What the agent supplies: its judgment. Kept small so models fill it reliably. */
 export const agentInput = {
   kind: z.enum(KINDS).describe("What sort of report this is."),
-  title: z.string().min(1).max(100).describe("A short title, under 100 characters."),
-  summary: z.string().min(1).max(500).describe("What happened, in one or two sentences."),
-  details: z
-    .string()
-    .max(10_000)
+  title: text("title").min(1).describe("A short title, under 100 characters."),
+  summary: text("summary")
+    .min(1)
+    .describe("What happened, in one or two sentences, under 500 characters."),
+  details: text("details")
     .optional()
     .describe("What you tried, what you expected, what happened instead, and a suggested fix."),
-  tool_name: z.string().max(200).optional().describe("The tool the report is about, if any."),
-  tool_input: z
-    .string()
-    .max(4000)
+  tool_name: text("tool_name").optional().describe("The tool the report is about, if any."),
+  tool_input: text("tool_input")
     .optional()
     .describe(
       "The part of the tool's input that shows the problem, as text or JSON. No user data.",
     ),
-  tool_output: z
-    .string()
-    .max(4000)
+  tool_output: text("tool_output")
     .optional()
     .describe("A short excerpt of the tool's output or error that shows it. No user data."),
   impact: z

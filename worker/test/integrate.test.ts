@@ -56,6 +56,22 @@ test("HTTP: the answer has the agent's line, names what it ignored, and a repeat
     tool_output: "error: bad year",
     context: { client_name: "claude-code", metadata: { region: "eu" } },
   });
+  // Text over a limit is cut, over HTTP and on the feedback server, not refused.
+  const long = { kind: "bug", title: "x".repeat(150), summary: "y".repeat(700) };
+  expect((await p.post(long)).status).toBe(201);
+  const agent = new Client({ name: "test", version: "0" });
+  await agent.connect(
+    new StreamableHTTPClientTransport(new URL("https://brutal.test/feedback/mcp"), {
+      requestInit: { headers: { authorization: `Bearer ${p.ingest}` } },
+      fetch: async (url, init) => p.h.app.request(new Request(url, init), undefined, p.h.bindings),
+    }),
+  );
+  const filed = await agent.callTool({ name: "report_feedback", arguments: long });
+  expect(filed.isError).toBeFalsy();
+  for (const report of (await p.list()).slice(0, 2)) {
+    expect(report.title).toBe(`${"x".repeat(99)}…`);
+    expect(report.summary).toHaveLength(500);
+  }
   expect((await p.post(body, { "Idempotency-Key": "x".repeat(201) })).status).toBe(400);
   const bad = await p.post({ kind: "nope" });
   expect(await bad.json()).toMatchObject({ message: expect.stringContaining("do not retry") });
