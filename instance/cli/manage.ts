@@ -8,12 +8,13 @@ import { cfApi, SIGN_IN_PATH } from "./access-app.ts";
 import { cfReason } from "./cf.ts";
 import {
   accountsDb,
+  bunAdd,
   CliError,
   type Ctx,
   deployment,
   inCi,
   installedVersion,
-  packageJson,
+  matchTools,
   parseArgs,
 } from "./context.ts";
 import { mcpUrls } from "./data.ts";
@@ -100,18 +101,10 @@ export async function update(ctx: Ctx, argv: string[]): Promise<number> {
   const wanted = rest[0] ?? "latest";
   deployment(ctx);
   const before = installedVersion(ctx);
-  const add = async (specs: string[]) => {
-    if ((await ctx.run(["bun", "add", "--exact", ...specs])).code !== 0) {
-      throw new CliError(`bun add ${specs.join(" ")} failed.`);
-    }
-  };
-  await add([`${PACKAGE}@${wanted}`]);
-  const peers = packageJson(ctx, ctx.pkgDir)?.peerDependencies ?? {};
-  const own = packageJson(ctx, ctx.dir)?.dependencies ?? {};
-  const pins = Object.entries(peers).filter(([name, version]) => own[name] !== version);
-  if (pins.length) await add(pins.map(([name, version]) => `${name}@${version}`));
+  await bunAdd(ctx, [`${PACKAGE}@${wanted}`]);
+  const moved = await matchTools(ctx);
   const after = installedVersion(ctx);
-  if (before && after === before && !pins.length) {
+  if (before && after === before && !moved) {
     ctx.log(`${PACKAGE} ${after} is already installed; nothing to deploy.`);
     return 0;
   }

@@ -220,6 +220,28 @@ h2 {
   padding: 0.05em 0.25em;
   background: var(--muted);
 }
+/* A diagram: one drawing for a wide page, another for a phone (diagrams.ts). */
+.diagram {
+  margin: var(--brutal-space-4) 0;
+}
+.diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.diagram .narrow {
+  display: none;
+  max-width: 24rem;
+  margin: 0 auto;
+}
+@media (max-width: 34rem) {
+  .diagram .wide {
+    display: none;
+  }
+  .diagram .narrow {
+    display: block;
+  }
+}
 pre {
   white-space: pre-wrap;
   overflow-wrap: break-word;

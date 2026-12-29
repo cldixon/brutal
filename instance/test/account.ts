@@ -17,6 +17,8 @@ export class Account {
   idps: Record<string, unknown>[] = [{ id: "otp", type: "onetimepin" }];
   zones = [{ id: "z1", name: "example.com", status: "active" }];
   records: { type: string; content: string }[] = [];
+  /** The version that is live; each deploy makes the next. */
+  live = "v0";
   signedIn = true;
   /** Every cf call that changes something, as "d1 create" and the like. */
   writes: string[] = [];
@@ -72,8 +74,14 @@ export class Account {
       if (!w) throw new Error("[10007] This Worker does not exist on your account.");
       return { subdomain: { enabled: true, url: w.url } };
     }
-    if (is("workers deployments list"))
-      return { deployments: [{ versions: [{ version_id: "v" }] }] };
+    if (is("workers deployments list")) {
+      return { deployments: [{ versions: [{ version_id: this.live, percentage: 100 }] }] };
+    }
+    if (is("workers deployments create")) {
+      write("deployments create");
+      this.live = JSON.parse(args.at(-1) ?? "")[0].version_id;
+      return {};
+    }
     if (is("workers versions get")) {
       const w = this.workers.get(args.at(-1) ?? "");
       return { bindings: [{ class_name: w?.className }, { database_id: w?.d1 }] };
@@ -155,6 +163,7 @@ export function folder(account: Account, settings?: object, env: Ctx["env"] = {}
       const { worker } = JSON.parse(files.get(path) ?? "{}");
       parseArgs(cmd.slice(3), ["tag"]);
       account.writes.push("deploy");
+      account.live = `v${Number(account.live.slice(1)) + 1}`;
       account.workers.set(worker, {
         className: "Project",
         d1: `d1-${worker}-accounts`,

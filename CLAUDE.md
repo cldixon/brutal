@@ -23,7 +23,9 @@ nothing for a hosted service (sign-up, waitlist, billing, an operator's portal).
 - **`brutal-site`** (`site/`, its Astro project in `site/web/`, kept apart because cf switches to
   a framework build when it finds Astro in a folder): thatsbrutal.fyi, the landing page and docs.
   Docs are markdown in `site/web/src/docs/`, shown as pages and served raw (`/docs/deploy.md`, or
-  `Accept: text/markdown`); `/llms.txt` lists them. **`deploy.md` is the agent path**: change it in
+  `Accept: text/markdown`); `/llms.txt` lists them. A diagram is a markdown image
+  of `/diagrams/x.svg`, drawn inline from `src/diagrams/` (a wide and a `-narrow` file) in the light
+  theme's `#000`, `#fff`, `#f2f2f2` and `#555`, which `site.css` maps to the theme's. **`deploy.md` is the agent path**: change it in
   the same change as the command it describes. Static; the one script is the
   theme's. The docs are light or dark, with a toggle; the landing page is always light.
 - **`@brutal-ai/design`** (`packages/design`, its README): the one design system for the site and
@@ -153,16 +155,23 @@ app, so zod stays out of the bundle.
   connector flow as claude.ai does (register, consent, PKCE token, MCP, revoke); MCP tests use
   the SDK's own client; `instance/test/account.ts` is a stand-in Cloudflare account behind `cf`.
 - `bun run smoke` packs and dry-runs an owner's folder (run it when `instance/`, `create-brutal-ai/`
-  or the config changes). `bun run e2e` makes, tests and destroys a real `brutal-e2e-*` instance.
+  or the config changes). `bun run e2e` makes, tests and destroys a real `brutal-e2e-*` instance;
+  `bun run upgrade` makes one with the last release on npm, moves it to this build and checks that
+  a broken build is undone.
 
 ## Deployment and releases
 
 - No instance deploys on a push to `main`. CI (`.github/workflows/ci.yml`) runs the checks, the smoke
-  test, and on this repo's own PRs the e2e (repo secret `CLOUDFLARE_API_TOKEN`). `site.yml`
+  test, and on this repo's own PRs the e2e and the upgrade (repo secret `CLOUDFLARE_API_TOKEN`). `site.yml`
   is the exception: a merge that changes the site deploys thatsbrutal.fyi, and a pull request that
   does gets its own copy on workers.dev (a Worker Preview of `brutal-site`), linked in a comment and
   deleted when it closes. Do not create or delete Cloudflare resources without asking, the
   e2e's own instances aside.
+- **An owner's updates**: the folder has `.github/dependabot.yml` (only `@brutal-ai/server`) and a
+  workflow running `brutal deploy --check` (`instance/cli/checked.ts`): deploy, `brutal test`, and
+  on failure the earlier version back. Only code goes back, so migrations must keep working with the
+  previous release. `matchTools` (`context.ts`) installs the cf and wrangler in the package's
+  `peerDependencies` before a deploy: cf runs only a wrangler the owner's `package.json` names.
 - `@brutal-ai/schema`, `@brutal-ai/sdk`, `@brutal-ai/server` and `create-brutal-ai` are released
   together at `worker/package.json`'s version: bump it in a PR, and `release.yml` publishes what's
   not on npm yet (trusted publishing, provenance) and tags it.

@@ -28,8 +28,14 @@ jobs:
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false # as below: each destroys its own instance at the end
+      matrix:
+        # e2e: a new owner's instance. upgrade: the last release on npm moved to this build, and a
+        # broken build undone.
+        script: [e2e, upgrade]
     concurrency:
-      group: e2e
+      group: ${{ matrix.script }}
       cancel-in-progress: false # a cancelled run would leave its instance behind
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -45,5 +51,5 @@ jobs:
         if: env.CLOUDFLARE_API_TOKEN != ''
       - run: bun run build
         if: env.CLOUDFLARE_API_TOKEN != ''
-      - run: bun run e2e
+      - run: bun run ${{ matrix.script }}
         if: env.CLOUDFLARE_API_TOKEN != ''

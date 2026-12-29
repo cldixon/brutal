@@ -17,15 +17,12 @@ agent.
 
 ## Two MCP servers
 
-An instance has one for each side, so an agent using your tools never sees that reports can be read:
+An instance has one for each side, so an agent using your tools never sees that reports can be read.
 
-| Server       | For                         | Address         | Tools                                                          |
-| ------------ | --------------------------- | --------------- | -------------------------------------------------------------- |
-| **Feedback** | The agents using your tools | `/feedback/mcp` | `report_feedback`                                              |
-| **Review**   | You and your coding agent   | `/review/mcp`   | `list_reports`, `get_report`, `update_report`, `delete_report` |
+![Agents using your tools send reports, one way, to the Feedback MCP server of your instance, which stores them. You and your agent read and triage those reports through its Review MCP server. Nothing on the feedback side reads reports.](/diagrams/two-mcp-servers.svg)
 
-There is also an HTTP API and a TypeScript SDK. [Connect your agents](/docs/connect) covers all
-three. If you publish an MCP server, you can
+[Connect your agents](/docs/connect) has each server's address and tools, and the HTTP API and
+TypeScript SDK. If you publish an MCP server, you can
 [build the feedback tool into it](/docs/mcp-servers) instead.
 
 ## Projects and keys

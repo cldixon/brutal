@@ -1,4 +1,5 @@
 import type { MarkdownInstance } from "astro";
+import { withDiagrams } from "./diagrams";
 
 /** The docs: each page is one markdown file in docs/, shown as HTML and served as it is too. */
 interface Frontmatter {
@@ -28,7 +29,7 @@ export const docs = Object.entries(rendered)
       label,
       description,
       order,
-      Content: page.Content,
+      html: async () => withDiagrams(await page.compiledContent()),
       markdown: `# ${title}\n\n${body}\n`,
     };
   })
