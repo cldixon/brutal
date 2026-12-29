@@ -143,6 +143,25 @@ export async function matchTools(ctx: Ctx): Promise<boolean> {
   return true;
 }
 
+/**
+ * Fetches from the instance. For its first half minute or so a new address is unknown to some of
+ * Cloudflare's servers, which answer with a 404 (or 503) page of their own while others already
+ * run the Worker. Those requests never reached it, so they are sent again. A 404 or
+ * 503 of the Worker's own has `nosniff` (worker/src/app.ts), and is final.
+ */
+export async function reach(
+  { fetch, sleep }: Pick<Ctx, "fetch" | "sleep">,
+  url: string,
+  init: RequestInit = {},
+): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    const r = await fetch(url, init);
+    const cloudflares = [404, 503].includes(r.status) && !r.headers.has("x-content-type-options");
+    if (!cloudflares || attempt === 15) return r;
+    await sleep(2000);
+  }
+}
+
 /** The instance's accounts database, or null when it has none yet. */
 export async function accountsDb(ctx: Ctx, d: Deployment): Promise<D1Database | null> {
   const id = await d1Id(d.d1, ctx.cf);

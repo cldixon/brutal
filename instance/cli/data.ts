@@ -25,6 +25,7 @@ import {
   firstLine,
   instanceUrl,
   parseArgs,
+  reach,
 } from "./context.ts";
 import { answers } from "./setup.ts";
 
@@ -166,23 +167,10 @@ export function withEnv(text: string, vars: Record<string, string>): string {
   return `${lines.join("\n")}\n`;
 }
 
-/**
- * Posts to the instance. For its first minutes a new address is unknown to some of Cloudflare's
- * servers, which answer 404 with "error code: 1042" themselves: the Worker never saw the request,
- * so it is sent again. Any other answer is the instance's own, and final.
- */
-async function post(ctx: Ctx, url: string, init: RequestInit = {}): Promise<Response> {
-  for (let attempt = 0; ; attempt++) {
-    const r = await ctx.fetch(url, { ...init, method: "POST" });
-    const unknown = r.status === 404 && (await r.clone().text()).includes("error code: 1042");
-    if (!unknown || attempt === 5) return r;
-    await ctx.sleep(2000);
-  }
-}
-
 /** Calls one tool of an MCP server; its answer's text. The servers are stateless. */
 async function callTool(ctx: Ctx, url: string, key: string, name: string, args: object) {
-  const r = await post(ctx, url, {
+  const r = await reach(ctx, url, {
+    method: "POST",
     headers: {
       authorization: `Bearer ${key}`,
       "content-type": "application/json",
@@ -228,7 +216,7 @@ export async function test(ctx: Ctx, argv: string[], ms = 120_000): Promise<void
     });
     await step("both MCP servers refuse a call without a key", async () => {
       for (const url of Object.values(mcp)) {
-        const { status } = await post(ctx, url);
+        const { status } = await reach(ctx, url, { method: "POST" });
         if (status !== 401) throw new Error(`${url} answered ${status}`);
       }
     });

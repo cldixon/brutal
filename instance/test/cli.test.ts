@@ -203,14 +203,17 @@ describe("deploy --check", () => {
     const answers = [404, 404];
     at.ctx.fetch = async (url, init) =>
       new Headers(init?.headers).has("authorization") && answers.pop()
-        ? new Response("error code: 1042", { status: 404 })
+        ? new Response("<!DOCTYPE html>", { status: 404 })
         : fetch(url, init);
     expect(await main(["test"], at.ctx)).toBe(0);
     expect(answers).toEqual([]);
     // The instance's own 404 is an answer, not a server to try again.
     at.ctx.fetch = async (url, init) =>
       new Headers(init?.headers).has("authorization")
-        ? new Response("Not found.", { status: 404 })
+        ? new Response("Not found.", {
+            status: 404,
+            headers: { "x-content-type-options": "nosniff" },
+          })
         : fetch(url, init);
     expect(await main(["test"], at.ctx)).toBe(1);
     expect(at.said()).toContain("answered 404: Not found.");
