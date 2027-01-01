@@ -169,6 +169,23 @@ export function openApi(origin: string) {
           },
         },
       },
+      "/v1/key": {
+        get: {
+          operationId: "checkKey",
+          summary: "Whether a key works, and its kind. Files nothing (an ingest or read key).",
+          responses: {
+            "200": {
+              description: "The key works.",
+              ...json({
+                type: "object",
+                required: ["kind"],
+                properties: { kind: { type: "string", enum: ["ingest", "read"] } },
+              }),
+            },
+            "401": problem("No valid key."),
+          },
+        },
+      },
       "/v1/schema/tool": {
         get: {
           operationId: "getTool",

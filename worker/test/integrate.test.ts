@@ -122,6 +122,21 @@ test("the SDK's report arrives, a lost answer is not stored twice, and a user's 
   expect(await p.list()).toEqual([]);
 });
 
+test("check() against the instance: a working key, its kind, and a wrong one; nothing is filed", async () => {
+  const p = await project();
+  const check = (ingestKey: string) =>
+    createBrutal({
+      endpoint: "https://brutal.test",
+      ingestKey,
+      fetch: (async (url: string, init: RequestInit) =>
+        p.h.app.request(new Request(url, init), undefined, p.h.bindings)) as typeof fetch,
+    }).check();
+  expect(await check(p.ingest)).toEqual({ ok: true, kind: "ingest", reason: null });
+  expect(await check(p.read)).toEqual({ ok: true, kind: "read", reason: null });
+  expect(await check("wrong")).toMatchObject({ ok: false, reason: expect.stringContaining("key") });
+  expect(await p.list()).toEqual([]);
+});
+
 test("the OpenAPI document covers every /v1 route and its references resolve", async () => {
   const { h } = await project();
   const res = await h.app.request("https://brutal.test/v1/openapi.json");

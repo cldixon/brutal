@@ -177,6 +177,9 @@ export function createApp(overrides: Partial<Deps> = {}) {
       await next();
     });
 
+  // For a sender to test its address and key. The kind only: an ingest key can't read anything.
+  app.get("/v1/key", keyed("ingest", "read"), (c) => c.json({ kind: c.var.key.kind }));
+
   app.post("/v1/reports", keyed("ingest", "read"), async (c) => {
     const requestId = c.req.header(REQUEST_ID)?.trim() || null;
     if (requestId && requestId.length > REQUEST_ID_MAX) {
