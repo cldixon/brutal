@@ -97,8 +97,9 @@ How an instance works:
   `ReportStore.prune` and re-arms while a retention is set. Projects can't be deleted yet.
 - **Filing from someone's own MCP server** (`packages/sdk`, `docs/mcp-servers.md` on the site, which an
   agent must be able to follow with nothing else: change it with the code): `brutal.mcpTool({ product,
-  guidance })` gives a tool to register, or null with no address and key; `brutal.report()` is for a
-  tool of the developer's own. Neither may throw. `POST /v1/reports` answers `{ id, message, ignored? }`
+  recipient, guidance })` gives a tool to register, or null with no valid address and key; `brutal.report()` is for a
+  tool of the developer's own; `brutal.check()` tests the address and key (`GET /v1/key`) and files
+  nothing. None may throw. `POST /v1/reports` answers `{ id, message, ignored? }`
   (`message` is the agent's line), stores a repeated `Idempotency-Key` once (`request_id`), and takes
   the sender's own fields in `context.metadata`. Report fields are a public contract: only add optional
   ones. `/v1/openapi.json` (`worker/src/openapi.ts`) describes every `/v1` route; a test compares them.

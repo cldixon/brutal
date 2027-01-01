@@ -20,6 +20,7 @@ a client generator.
 | `DELETE /v1/reports/:id`               | delete one report                            | read   |
 | `DELETE /v1/reports?conversation_id=…` | delete a conversation's reports              | read   |
 | `DELETE /v1/reports?user_id=…`         | delete a user's reports                      | read   |
+| `GET /v1/key`                          | check a key, and say its kind                | ingest |
 | `GET /v1/schema/tool`                  | the tool's name, description and JSON Schema | none   |
 | `GET /v1/openapi.json`                 | the whole API, in OpenAPI 3.1                | none   |
 

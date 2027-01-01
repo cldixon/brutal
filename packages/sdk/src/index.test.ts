@@ -326,3 +326,59 @@ test("an address that answers 200 with a page is not Brutal: nothing is claimed"
   expect((await brutal.report({ kind: "bug", title: "t", summary: "s" })).stored).toBe(false);
   expect(errors).toHaveLength(1);
 });
+
+test("an address that is not an http(s) URL turns it off, and says so without repeating it", async () => {
+  for (const endpoint of ["acme.test", "localhost:8787", "ftp://b.test", "https://"]) {
+    const errors: unknown[] = [];
+    const server = fakeServer();
+    const brutal = createBrutal({
+      ...opts(server.fetch),
+      endpoint,
+      onError: (e) => errors.push(e),
+    });
+    expect(brutal.enabled).toBe(false);
+    expect(brutal.mcpTool()).toBeNull();
+    expect(String(errors[0])).toContain("endpoint is not an http or https URL");
+    expect(String(errors[0])).not.toContain("acme.test");
+    expect(await brutal.check()).toMatchObject({ ok: false, kind: null });
+    expect(server.posted).toHaveLength(0);
+  }
+  // Copied from the browser's address bar.
+  const server = fakeServer();
+  const brutal = createBrutal({ ...opts(server.fetch), endpoint: "https://b.test/#settings/keys" });
+  await brutal.report({ kind: "bug", title: "t", summary: "s" });
+  expect(server.posted[0].url).toBe("https://b.test/v1/reports");
+});
+
+test("check() tells a working key from what can be wrong, files nothing and never rejects", async () => {
+  const errors: unknown[] = [];
+  const check = (answer: () => Response | Promise<Response>) =>
+    createBrutal({
+      ...opts((async (url: string, init: RequestInit) => {
+        expect(url).toBe("https://brutal.test/v1/key");
+        expect(init.method ?? "GET").toBe("GET");
+        return answer();
+      }) as typeof globalThis.fetch),
+      onError: (e) => errors.push(e),
+    }).check();
+  expect(await check(() => Response.json({ kind: "ingest" }))).toEqual({
+    ok: true,
+    kind: "ingest",
+    reason: null,
+  });
+  const reason = async (answer: () => Response | Promise<Response>) => {
+    const result = await check(answer);
+    expect(result.ok).toBe(false);
+    expect(result.reason).not.toContain("brutal_ingest_x");
+    return result.reason;
+  };
+  expect(await reason(() => new Response("{}", { status: 401 }))).toContain("key is wrong");
+  expect(await reason(() => new Response("404", { status: 404 }))).toContain("0.6.4 or later");
+  expect(await reason(() => new Response("<html>"))).toContain("not a Brutal instance");
+  expect(await reason(() => new Response(null, { status: 301 }))).toContain("redirects");
+  expect(await reason(() => new Response("", { status: 503 }))).toContain("answered 503");
+  expect(await reason(() => Promise.reject(new TypeError("no such host")))).toContain(
+    "could not be reached: no such host",
+  );
+  expect(errors).toHaveLength(0);
+});

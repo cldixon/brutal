@@ -93,6 +93,17 @@ test("v1 of the MCP SDK: listed with the product's wording, and files a report",
   expect(tool_version).toMatch(new RegExp(`^${TOOL_VERSION}\\+[0-9a-f]{8}$`));
 });
 
+test("recipient names who gets the reports, in the description and the instructions", async () => {
+  const { client } = await connectV1({
+    product: "Acme",
+    recipient: "the person who runs this instance",
+  });
+  const [tool] = (await client.listTools()).tools;
+  expect(tool?.description).toStartWith("Tell the person who runs this instance about");
+  expect(client.getInstructions()).toContain("Reports go to the person who runs this instance. ");
+  expect(`${tool?.description} ${client.getInstructions()}`).not.toContain("developers");
+});
+
 test("a report that can't be delivered is still an ordinary answer", async () => {
   const { client } = await connectV1({}, 401);
   const answer = await client.callTool({ name: TOOL_NAME, arguments: INPUT });

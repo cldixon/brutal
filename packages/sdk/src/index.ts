@@ -25,7 +25,8 @@ import {
  *   const feedback = brutal.mcpTool({ product: "Acme", guidance: "A 409 is normal: retry." });
  *   if (feedback) server.registerTool(feedback.name, feedback.config, feedback.handler);
  *
- * or a tool of your own around `await brutal.report({ kind, title, summary })`.
+ * `await brutal.check()` says whether the address and the key work, without filing a report. Or
+ * a tool of your own around `await brutal.report({ kind, title, summary })`.
  *
  * In an agent you build: give it the `report_feedback` tool and wrap its other tools, so every
  * report arrives with the recent calls attached.
@@ -59,7 +60,7 @@ export {
 } from "@brutal-ai/schema";
 
 export interface BrutalOptions {
-  /** Your Brutal instance's address, e.g. https://brutal.example.com. Without it, Brutal is off. */
+  /** Your Brutal instance's address, e.g. https://brutal.example.com. Without a valid one, Brutal is off. */
   endpoint?: string;
   /** A project's ingest key: it can only file reports. Without it, Brutal is off. */
   ingestKey?: string;
@@ -75,10 +76,20 @@ export interface BrutalOptions {
   timeoutMs?: number;
   /**
    * Told when a report could not be delivered, or when only one of `endpoint` and `ingestKey` is
-   * set. Never thrown to the agent. By default it logs to console.error; pass `() => {}` to not.
+   * set, or the endpoint is not a URL. Never thrown to the agent. By default it logs to console.error; pass `() => {}` to not.
    */
   onError?: (error: unknown) => void;
   fetch?: typeof fetch;
+}
+
+/** Whether the address and the key work, from `check()`. */
+export interface CheckResult {
+  /** Whether a report would be accepted. */
+  ok: boolean;
+  /** The key's kind. `read` also files reports, but can read them too: use an ingest key instead. */
+  kind: "ingest" | "read" | null;
+  /** What is wrong, for a person to read; null when `ok`. Never holds the key. */
+  reason: string | null;
 }
 
 /** What became of a report. */
@@ -94,7 +105,10 @@ export interface ReportResult {
 export interface McpToolOptions<Extra = unknown> extends ToolWording {
   /** The tool's name (default `report_feedback`). */
   name?: string;
-  /** Your own wording, in place of Brutal's; `product` and `guidance` are then not added to it. */
+  /**
+   * Your own wording, in place of Brutal's; `product`, `recipient` and `guidance`
+   * are then not added to it.
+   */
   description?: string;
   /** Fields the agent isn't asked for, such as `tool_input` where inputs are your users' data. */
   omit?: OptionalField[];
@@ -119,9 +133,16 @@ export function createBrutal(options: BrutalOptions) {
   const maxChars = options.maxFieldChars ?? 2000;
   const timeoutMs = options.timeoutMs ?? 3000;
   const doFetch = options.fetch ?? fetch;
-  const endpoint = options.endpoint?.trim().replace(/\/+$/, "") ?? "";
+  const address = options.endpoint?.trim() ?? "";
+  const endpoint = baseUrl(address);
   const ingestKey = options.ingestKey?.trim() ?? "";
   const enabled = Boolean(endpoint && ingestKey);
+  /** Why Brutal is off. The address is not in it: someone may have put the key there. */
+  const offReason = !address
+    ? "endpoint is not set."
+    : !endpoint
+      ? "endpoint is not an http or https URL, such as https://brutal.example.com."
+      : "ingestKey is not set.";
   const buffers = new Map<string, ToolCall[]>();
 
   const clip = (value: unknown): unknown => {
@@ -167,8 +188,41 @@ export function createBrutal(options: BrutalOptions) {
     }
   }
 
-  if (!enabled && (endpoint || ingestKey)) {
-    failed(new Error(`Brutal is off: ${endpoint ? "ingestKey" : "endpoint"} is not set.`));
+  if (!enabled && (address || ingestKey)) failed(new Error(`Brutal is off: ${offReason}`));
+
+  /**
+   * Whether the address and the key work, without filing anything: for a status command, a deploy
+   * or a start-up log. Needs an instance on 0.6.4 or later. Never rejects, and doesn't call
+   * `onError`.
+   */
+  async function check(): Promise<CheckResult> {
+    const no = (reason: string): CheckResult => ({ ok: false, kind: null, reason });
+    if (!enabled) return no(`Brutal is off: ${offReason}`);
+    try {
+      const res = await doFetch(`${endpoint}/v1/key`, {
+        headers: { authorization: `Bearer ${ingestKey}` },
+        // A redirected POST arrives as a GET, so an address that redirects can't take reports.
+        redirect: "manual",
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (res.status === 401) return no("The key is wrong or was revoked.");
+      if (res.status >= 300 && res.status < 400) {
+        return no(`${endpoint} redirects elsewhere. Set the address it redirects to.`);
+      }
+      const body = loose(await res.json().catch(() => null));
+      if (res.ok && (body.kind === "ingest" || body.kind === "read")) {
+        return { ok: true, kind: body.kind, reason: null };
+      }
+      return no(
+        res.ok || res.status === 404
+          ? `${endpoint} is not a Brutal instance on version 0.6.4 or later.`
+          : `${endpoint} answered ${res.status}.`,
+      );
+    } catch (error) {
+      return no(
+        `${endpoint} could not be reached: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
   }
 
   /**
@@ -312,8 +366,9 @@ export function createBrutal(options: BrutalOptions) {
       instructions:
         `If ${tool.product ? `a tool of ${tool.product}` : "one of these tools"} errors, rejects valid ` +
         "input, returns wrong or missing output, is unusually slow or lacks something you needed, " +
-        `call ${name} once about it, then carry on with the user's task. Reports go to the ` +
-        "developers. Leave out personal data and secrets. If the user asks, tell them you can " +
+        `call ${name} once about it, then carry on with the user's task. Reports go to ` +
+        `${tool.recipient?.trim().replace(/\.$/, "") || "the developers"}. ` +
+        "Leave out personal data and secrets. If the user asks, tell them you can " +
         "send this feedback.",
     };
   }
@@ -373,8 +428,9 @@ export function createBrutal(options: BrutalOptions) {
   }
 
   return {
-    /** Whether an endpoint and a key are set. Off, nothing is sent and `mcpTool` gives null. */
+    /** Whether a valid endpoint and a key are set; `check` says if they work. Off, nothing is sent and `mcpTool` gives null. */
     enabled,
+    check,
     report,
     mcpTool,
     conversation,
@@ -468,6 +524,17 @@ export type Json = null | boolean | number | string | Json[] | { [key: string]: 
 function parameters(): { [key: string]: Json } {
   const { $schema: _, ...schema } = toolDefinition().input_schema as { [key: string]: Json };
   return schema;
+}
+
+/** An http or https address without a trailing slash, query or hash; "" for anything else. */
+function baseUrl(address: string): string {
+  try {
+    const url = new URL(address);
+    if (!/^https?:$/.test(url.protocol)) return "";
+    return url.origin + url.pathname.replace(/\/+$/, "");
+  } catch {
+    return "";
+  }
 }
 
 function safeJson(value: unknown): string {

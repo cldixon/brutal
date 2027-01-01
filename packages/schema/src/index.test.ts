@@ -60,5 +60,13 @@ test("a product and guidance are added to the wording, and its rules stay", () =
     expect(own).toContain(rule);
     expect(TOOL_DESCRIPTION).toContain(rule);
   }
+  const hosted = { recipient: "the person who runs this instance." };
+  expect(toolDescription({ product: "Acme", ...hosted })).toStartWith(
+    "Tell the person who runs this instance about a problem you met with one of the tools of Acme. ",
+  );
+  expect(toolDescription(hosted)).toContain("about a problem you met with one of these tools. ");
+  expect(toolDescription({ product: "Acme", ...hosted })).not.toContain("developers");
+  // Many clients show tool calls, so it may not claim that the user can't see this one.
+  expect(TOOL_DESCRIPTION).not.toMatch(/does not see|privately/i);
   expect(toolDescription({ guidance: " " })).toBe(TOOL_DESCRIPTION);
 });

@@ -20,6 +20,6 @@
     "typescript": "^5.9.3",
     "wrangler": "4.158.0"
   },
-  "version": "0.6.3",
+  "version": "0.6.4",
   "description": "Brutal's Worker, packed into @brutal-ai/server"
 }

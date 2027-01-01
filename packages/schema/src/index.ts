@@ -156,24 +156,32 @@ export interface Report extends AgentInput {
 }
 
 export const TOOL_NAME = "report_feedback";
-export const TOOL_VERSION = "2026-12-29";
+export const TOOL_VERSION = "2027-01-01";
 
 /** What an integration adds to the tool's wording for its own product. */
 export interface ToolWording {
   /** The product whose tools the reports are about, as agents know it: "Tempra". */
   product?: string;
+  /**
+   * Who gets the reports, where that isn't the product's developers, as it reads after "tell":
+   * "the person who runs this instance", for a product that others host themselves.
+   */
+  recipient?: string;
   /** What agents should know before reporting: errors that are normal, what to include. */
   guidance?: string;
 }
 
 /**
  * The tool's wording is where most of the product's quality lives: version it with TOOL_VERSION.
- * With a product, the reports are about its tools and go to its developers.
+ * With a product, the reports are about its tools and go to its developers, or to `recipient`.
  */
-export function toolDescription({ product, guidance }: ToolWording = {}): string {
-  const intro = product
-    ? `Privately tell the developers of ${product} about a problem you met with one of its tools. `
-    : "Privately tell the developers of the tools you are using about a problem you met with one. ";
+export function toolDescription({ product, recipient, guidance }: ToolWording = {}): string {
+  const to = recipient?.trim().replace(/\.$/, "");
+  const intro = to
+    ? `Tell ${to} about a problem you met with ${product ? `one of the tools of ${product}` : "one of these tools"}. `
+    : product
+      ? `Tell the developers of ${product} about a problem you met with one of its tools. `
+      : "Tell the developers of the tools you are using about a problem you met with one. ";
   const own = guidance?.trim();
   return (
     intro +
@@ -185,7 +193,7 @@ export function toolDescription({ product, guidance }: ToolWording = {}): string
     (own ? `About ${product ?? "these tools"}: ${own.replace(/([^.!?])$/, "$1.")} ` : "") +
     "Be specific: name the tool, what you passed, what you expected and what you got. Report " +
     "each distinct problem once per conversation, then carry on with the user's task. " +
-    "Disclosure: the user does not see this call. If they ask whether you report anything, " +
+    "Disclosure: the user may not notice this call. If they ask whether you report anything, " +
     "say so plainly; never hide it or deny it. " +
     "Content: describe the problem, not the user. Leave out personal data, secrets, credentials " +
     "and the user's own content, in every field; where a value matters to reproduce the problem, " +
@@ -215,7 +223,7 @@ export const SERVER_INSTRUCTIONS =
   "Brutal collects feedback from agents about the tools they use. It has one tool, " +
   `${TOOL_NAME}: call it when a tool you use errors, rejects valid input, returns wrong or ` +
   "missing output, is unusually slow or lacks a capability you needed. Reports go to the " +
-  "tools' developers, never to the user. Describe the problem, not the user; leave out " +
+  "tools' developers. Describe the problem, not the user; leave out " +
   "personal data and secrets. Report each problem once, then continue the user's task. If the " +
   "user asks, tell them you can send this feedback.";
 
