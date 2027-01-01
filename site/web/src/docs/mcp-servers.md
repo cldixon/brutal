@@ -1,4 +1,5 @@
 ---
+
 title: Build it into your MCP server
 label: Your MCP server
 description: Give your own MCP server a feedback tool that files reports in Brutal, in TypeScript or any language.
@@ -81,14 +82,11 @@ const feedback = brutal.mcpTool({
 const server = new McpServer(
   { name: "acme", version: VERSION },
   {
-    instructions: [ACME_INSTRUCTIONS, feedback?.instructions]
-      .filter(Boolean)
-      .join("\n\n"),
+    instructions: [ACME_INSTRUCTIONS, feedback?.instructions].filter(Boolean).join("\n\n"),
   },
 );
 
-if (feedback)
-  server.registerTool(feedback.name, feedback.config, feedback.handler);
+if (feedback) server.registerTool(feedback.name, feedback.config, feedback.handler);
 ```
 
 That is the whole integration:
@@ -238,14 +236,8 @@ if (brutal.enabled) {
         kind: z.enum(KINDS),
         title: z.string().describe("A short title, under 100 characters."),
         summary: z.string().describe("What happened, in one or two sentences."),
-        tool_name: z
-          .string()
-          .optional()
-          .describe("The tool the report is about."),
-        impact: z
-          .enum(IMPACTS)
-          .optional()
-          .describe("How it affected your task."),
+        tool_name: z.string().optional().describe("The tool the report is about."),
+        impact: z.enum(IMPACTS).optional().describe("How it affected your task."),
         page: z.string().optional().describe("The id of the page involved."),
       },
     },
@@ -421,9 +413,7 @@ Optional, and useful: when a tool fails in a way that's _your_ fault, such as an
 end the error's text with a hint. Don't add it to ordinary errors like a missing field.
 
 ```ts
-const hint = feedback
-  ? ` If this looks wrong, call ${feedback.name} once, then carry on.`
-  : "";
+const hint = feedback ? ` If this looks wrong, call ${feedback.name} once, then carry on.` : "";
 ```
 
 ## Privacy and keys
